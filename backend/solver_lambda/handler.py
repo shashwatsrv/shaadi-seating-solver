@@ -1,0 +1,78 @@
+"""Solver Lambda (container image): the solve step of the Step Functions run.
+
+Reads the saved guests and floor plan, adds the published plan as the baseline
+so a re-plan moves few people, solves, and saves the plan on the run item. Any
+exception is left to Step Functions, which marks the run as failed.
+"""
+
+import os
+from decimal import Decimal
+
+import boto3
+
+from backend.seating import solve
+
+dynamodb = boto3.resource("dynamodb")
+table = dynamodb.Table(os.environ["TABLE_NAME"])
+SOLVE_SECONDS = float(os.environ.get("SOLVE_SECONDS", "10"))
+
+
+def _plain(value):
+    """DynamoDB returns numbers as Decimal; the solver wants int."""
+    if isinstance(value, list):
+        return [_plain(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _plain(v) for k, v in value.items()}
+    if isinstance(value, Decimal):
+        return int(value)
+    return value
+
+
+def _get(event_id, sort_key):
+    # Consistent read: the client saves the guests and starts a solve right after.
+    key = {"PK": f"EVENT#{event_id}", "SK": sort_key}
+    return _plain(table.get_item(Key=key, ConsistentRead=True).get("Item"))
+
+
+def _published_seats(event_id, meta):
+    run_id = meta.get("published_run")
+    if not run_id:
+        return None
+    run = _get(event_id, f"RUN#{run_id}")
+    # Without its baseline a re-plan would quietly move everyone, so fail instead.
+    if not run or not run.get("plan"):
+        raise RuntimeError(f"Published run {run_id} has no plan")
+    return run["plan"]["seats"]
+
+
+def handler(event, context):
+    event_id = event["event_id"]
+    run_id = event["run_id"]
+
+    meta = _get(event_id, "META")
+    if not meta:
+        raise RuntimeError("Event not found")
+
+    result = solve({
+        "families": meta["families"],
+        "floor": meta["floor"],
+        "baseline": {"seats": _published_seats(event_id, meta)},
+        "move_weight": event.get("move_weight", 100),
+        "time_limit": SOLVE_SECONDS,
+    })
+    plan = {"id": run_id, "published": False, **result}
+
+    table.update_item(
+        Key={"PK": f"EVENT#{event_id}", "SK": f"RUN#{run_id}"},
+        UpdateExpression="SET #s = :s, #p = :p REMOVE #e",
+        ExpressionAttributeNames={"#s": "status", "#p": "plan", "#e": "error"},
+        ExpressionAttributeValues={":s": "done", ":p": plan},
+    )
+    # Step Functions shows this in the console: a summary, no guest names.
+    return {
+        "run": run_id,
+        "status": plan["status"],
+        "seated": len(plan["seats"]),
+        "unseated": len(plan["unseated"]),
+        "moved": len(plan["moved"]),
+    }

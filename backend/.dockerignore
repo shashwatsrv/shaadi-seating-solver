@@ -1,0 +1,4 @@
+api
+api_tests
+**/tests
+**/__pycache__
