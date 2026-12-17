@@ -11,7 +11,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 
 ## RIGHT NOW (update every session)
 
-- **As of:** Thu 17 Dec 2026, 21:55 IST (build day 1; deadline Sun 20 Dec midnight IST)
+- **As of:** Thu 17 Dec 2026, ~23:59 IST (build day 1; deadline Sun 20 Dec midnight IST)
 - **Repo:** one repo only, `github.com/shashwatsrv/shaadi-seating-solver` (public, MIT).
   The old `-team` planning repo's history was merged into `main` with the SAM branch.
   Everyone works on `main`; run `pre-commit install` once per clone (gitleaks).
@@ -38,9 +38,16 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
   - Task 5: `sample-data/floor.json` (42 tables of 10, warmth mix 16/9/17) + guest list
     `test-data/large-120f.csv`. Seats all 405 guests on a laptop (docs/experiments.md EXP-3).
   - Task 8 (**deployed**): `frontend/` guests screen. Builds and lints clean.
+- **Task 9 floor plan screen built, not deployed** (17 Dec late, `5b20739`): step 2 is now a
+  warmth-coloured table grid (TS port of `warmth.py`, verified identical on the sample floor),
+  DOOR/HEAT markers, click-a-table panel with occupancy and families, unseated banner and
+  collapsible compromises. `PlanScreen.tsx` removed. `lib/parts.ts` reconstructs `Name (i/n)`
+  split-part sizes for guest counts. Build + lint clean; NOT yet checked against the live API —
+  needs a frontend redeploy (build with `VITE_API_URL`, zip `dist/` forward-slash paths).
 - **Open gaps:**
   - DONE: frontend `types.ts` + `api.ts` follow the API; `frontend/public/sample-floor.json`
     added. Wired to "Seat everyone →" (`d8104d2`).
+  - DONE (code, undeployed): task 9 floor plan screen — see above.
   - Task 3 is Harsh's (claimed `66b76c9`): DONE, works on the
     live site. Branch `harsh/seat-button` is a separate scaffold: do not merge, delete.
   - `main` has commits dated 11 to 16 Dec (old planning repo). Submission checklist
@@ -52,7 +59,8 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 - **To deploy the backend (changed by task 6):** with Docker Desktop running, `git pull`,
   `cd infra`, `sam build --use-container`, then `sam deploy`. A `sam deploy` without the
   build no longer works.
-- **Next action:** floor plan screen (task 9), then publish and the late-change form (task 12).
+- **Next action:** redeploy frontend so task 9 is live (needs `VITE_API_URL` at build time);
+  then publish and the late-change form (task 12), unseated/compromises panel (task 10).
 - **Blockers:** spec gaps (Q-11). Account verification did not block Amplify (R-13).
 
 ---
@@ -94,3 +102,4 @@ build-plan), Q-8 (adjacency — build-plan), Q-9 (Vite — build-plan).
 | 1.0 | 16 Dec | Initial MASTER_CONTEXT.md (18 sections) seeded from AGENTS.md + CONTEXT.md |
 | 1.1 | 17 Dec | Reconciled with `docs/build-plan.md` (no-roles, settled details) |
 | 2.0 | 17 Dec | Restructured to index + Right-now block; detail moved to `docs/decisions.md`, `docs/experiments.md`, `docs/risks.md`, `docs/submission.md`; dev log consolidated into CONTEXT.md; spec gaps + demo.py + gitleaks added to build plan |
+| 2.1 | 17 Dec | Task 9 floor plan screen added (undeployed); next action updated to frontend redeploy + task 12 |
