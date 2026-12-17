@@ -36,7 +36,7 @@ Planning only: no code here. Architecture, scope and solver rules are in [AGENTS
 | 6 | Solver as a container Lambda, replacing the stub | `infra/`, `backend/` | 2, 4 | Live solve of the sample wedding works | Shashwat (done, checked live 17 Dec) |
 | 7 | api Lambda: all calls, input checks, throttling | `backend/api/` | 2 | Bad input gets a clear 400; a burst of solves gets 429 | Shashwat (done, deployed) |
 | 8 | Guests screen: CSV upload, sample button, bad rows listed | `frontend/` | 3 | Sample loads in one click | Akshat (done, deployed) |
-| 9 | Floor plan screen: grid, warmth colours, doors, heaters, who sits where | `frontend/` | 3 | **400 guests on screen from a live solve** | |
+| 9 | Floor plan screen: grid, warmth colours, doors, heaters, who sits where | `frontend/` | 3 | **400 guests on screen from a live solve** | Devin |
 | 10 | Unseated list and compromises panel | `frontend/` | 9 | Every unmet wish is visible | |
 
 ### Sat 19: the feature that wins. Freeze at 22:00

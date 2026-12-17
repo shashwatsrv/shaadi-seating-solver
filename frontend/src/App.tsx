@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import GuestsScreen from './components/GuestsScreen'
+import FloorPlanScreen from './components/FloorPlanScreen'
 import PlaceholderScreen from './components/PlaceholderScreen'
-import PlanScreen from './components/PlanScreen'
 import StepTabs from './components/StepTabs'
 import { parseFamiliesCsv, type ParsedCsv } from './lib/csv'
 import { describeSolveError, seatEveryone, type SolveErrorInfo } from './lib/solve'
@@ -86,7 +86,7 @@ export default function App() {
       )}
       {step === 2 &&
         (plan && floor ? (
-          <PlanScreen plan={plan} families={families} floor={floor} onBack={() => setStep(1)} />
+          <FloorPlanScreen plan={plan} families={families} floor={floor} onBack={() => setStep(1)} />
         ) : (
           <PlaceholderScreen title="Floor plan">Press "Seat everyone" on the guests step to see a plan.</PlaceholderScreen>
         ))}
