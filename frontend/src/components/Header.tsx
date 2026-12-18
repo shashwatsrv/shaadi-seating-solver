@@ -120,8 +120,8 @@ export default function Header({
             />
           </svg>
           <span className="brand-title">Shaadi Seating Solver</span>
-          <span lang="hi" className="brand-hindi">
-            शादी
+          <span lang="hi" className="brand-hindi" title="Wedding seating arrangement">
+            शादी की बैठक व्यवस्था
           </span>
         </div>
 

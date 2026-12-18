@@ -122,6 +122,22 @@ button {
   color: #8a5f12;
   padding-left: 10px;
   border-left: 1px solid var(--gold);
+  white-space: nowrap;
+}
+
+/* Phones: the Hindi line goes under the English title instead of being squeezed beside it. */
+@media (max-width: 720px) {
+  .brand-lockup {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .brand-hindi {
+    flex-basis: 100%;
+    padding-left: 48px; /* under the title: 38px mark + 10px gap */
+    border-left: none;
+    font-size: 18px;
+  }
 }
 
 /* Top Navigation Tabs */
