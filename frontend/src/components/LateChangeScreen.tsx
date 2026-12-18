@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { MAX_FAMILIES, MAX_GUESTS } from '../lib/csv'
 import { CHECK_ICON_PATH, plural, sortTables, tableLabel } from '../lib/marigold'
-import { movedGuests, partInfo, seatedGuests, tableOccupancy } from '../lib/parts'
+import { movedGuests, partInfo, seatedGuests, tableOccupancy, totalGuests } from '../lib/parts'
 import type { SolveErrorInfo } from '../lib/solve'
 import { rateTables, type Warmth } from '../lib/warmth'
 import type { Family, FloorPlan, Plan } from '../types'
@@ -271,6 +271,8 @@ export default function LateChangeScreen({
     const baselineSeated = publishedPlan
       ? seatedGuests(publishedPlan, baselineParts)
       : seatedGuests(plan, parts)
+    // Same total as the header's "N of M seated", so the two numbers agree after a late change.
+    const guestTotal = totalGuests(families)
 
     const movedTables = new Set<string>()
     for (const m of plan.moved) {
@@ -304,6 +306,7 @@ export default function LateChangeScreen({
       sorted,
       movedGuestTotal,
       baselineSeated,
+      guestTotal,
       movedTables,
       firstHighlight,
       defaultCompare,
@@ -648,7 +651,7 @@ export default function LateChangeScreen({
               </div>
 
               <h2 className="moves-hero-number">
-                {diff.movedGuestTotal} of {diff.baselineSeated} guests move
+                {diff.movedGuestTotal} of {diff.guestTotal} guests move
               </h2>
 
               {addedOutcomes.length > 0 && (
