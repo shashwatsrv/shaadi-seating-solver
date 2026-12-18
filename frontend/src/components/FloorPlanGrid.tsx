@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { flaggedTables } from '../lib/explain'
 import {
   badgeDisc,
@@ -170,9 +170,28 @@ export default function FloorPlanGrid({
   )
   const showMovedLegend = Boolean(movedTableIds && movedTableIds.size > 0)
 
+  // On narrow screens the hall is wider than the box and scrolls sideways; say so,
+  // or the far tables look missing. Only shown while it actually overflows.
+  const hallRef = useRef<HTMLDivElement>(null)
+  const [hallOverflows, setHallOverflows] = useState(false)
+  useEffect(() => {
+    const el = hallRef.current
+    if (!el) return
+    const check = () => setHallOverflows(el.scrollWidth > el.clientWidth + 4)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [layout.cols])
+
   return (
     <>
-      <div id="hall" className="hall-scroll">
+      {hallOverflows && (
+        <p className="hall-swipe-hint muted" aria-hidden="true">
+          Swipe the hall sideways to see all {layout.tables.length} tables →
+        </p>
+      )}
+      <div id="hall" className="hall-scroll" ref={hallRef}>
         <div className="hall-frame">
           <div className="hall-inner">
             <svg aria-hidden="true" className="hall-gridlines" stroke="#F0E4C6" strokeWidth="1">

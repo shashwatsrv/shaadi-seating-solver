@@ -766,6 +766,11 @@ button {
   min-height: 560px;
 }
 
+.hall-swipe-hint {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
 .hall-frame {
   position: relative;
   flex: 1 0 680px;
