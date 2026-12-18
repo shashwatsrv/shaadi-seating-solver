@@ -16,6 +16,11 @@ export interface SolveResult {
   cached: boolean
 }
 
+export interface RunResult {
+  plan: Plan
+  cached: boolean
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const looksLikePlan = (plan: Plan) =>
@@ -49,23 +54,33 @@ export async function seatEveryone(
     await saveEvent(id, families, floor)
   }
   const started = await startSolve(id, moveWeight, useCache)
-  const { run } = started
+  const result = await awaitRun(id, started.run, { skipFirstPoll: Boolean(started.cached) })
+  return { eventId: id, run: started.run, ...result }
+}
 
+// Poll a run until its plan is ready. skipFirstPoll is for cached runs, which
+// are already marked "done" in DynamoDB. Throws Error when the run fails or
+// takes too long.
+export async function awaitRun(
+  eventId: string,
+  run: string,
+  opts?: { skipFirstPoll?: boolean },
+): Promise<RunResult> {
   const giveUpAt = Date.now() + GIVE_UP_MS
   let firstPoll = true
   while (Date.now() < giveUpAt) {
     // Cached runs are already marked "done" in DynamoDB; fetch immediately without waiting 1.5 s.
-    if (!firstPoll || !started.cached) {
+    if (!firstPoll || !opts?.skipFirstPoll) {
       await sleep(POLL_MS)
     }
     firstPoll = false
-    const result = await getRun(id, run)
+    const result = await getRun(eventId, run)
     if (result.status === 'done' && result.plan) {
       // An out-of-date API (or solver) can send another shape; fail loudly, not with a blank page.
       if (!looksLikePlan(result.plan)) {
         throw new Error('The server sent the plan in a shape this page cannot read. The API may need redeploying.')
       }
-      return { eventId: id, run, plan: result.plan, cached: Boolean(result.cached || started.cached) }
+      return { plan: result.plan, cached: Boolean(result.cached) }
     }
     if (result.status === 'failed') {
       throw new Error(result.error ?? 'Something went wrong while working out the plan. Please try again.')

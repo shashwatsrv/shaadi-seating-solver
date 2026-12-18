@@ -15,6 +15,7 @@ interface Props {
   publishing: boolean
   hasMoved: boolean
   onPublish: () => void
+  onNewEvent?: () => void
 }
 
 const PETAL_ANGLES = [0, 36, 72, 108, 144, 180, 216, 252, 288, 324]
@@ -31,6 +32,7 @@ export default function Header({
   publishing,
   hasMoved,
   onPublish,
+  onNewEvent,
 }: Props) {
   const toranId = `toran-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
@@ -141,6 +143,18 @@ export default function Header({
             </button>
           ))}
         </nav>
+
+        {onNewEvent && (
+          <button
+            type="button"
+            className="btn btn--outline-maroon btn--sm"
+            onClick={() => {
+              if (window.confirm('Start a new event? This page will forget the current plan.')) onNewEvent()
+            }}
+          >
+            New event
+          </button>
+        )}
 
         {plan && (
           <div className="header-status">

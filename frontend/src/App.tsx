@@ -4,12 +4,13 @@ import GuestsScreen from './components/GuestsScreen'
 import Header, { type ScreenStep } from './components/Header'
 import LateChangeScreen, { type LateChangeRecord } from './components/LateChangeScreen'
 import PlaceholderScreen from './components/PlaceholderScreen'
-import { publishRun } from './lib/api'
+import { ApiError, getEvent, getRun, publishRun } from './lib/api'
 import { parseFamiliesCsv, type ParsedCsv } from './lib/csv'
 import { SAMPLE_DATASETS, type SampleDataset } from './lib/datasets'
 import { floorsEqual } from './lib/floorEditor'
 import { partInfo, seatedGuests, totalGuests } from './lib/parts'
-import { describeSolveError, seatEveryone, type SolveErrorInfo } from './lib/solve'
+import { clearSession, loadSession, saveSession } from './lib/session'
+import { awaitRun, describeSolveError, seatEveryone, type SolveErrorInfo } from './lib/solve'
 import type { Family, FloorPlan, Plan } from './types'
 
 async function loadSampleFloor(): Promise<FloorPlan> {
@@ -39,6 +40,7 @@ export default function App() {
   const [pinsDirty, setPinsDirty] = useState(false)
   const [floorDirty, setFloorDirty] = useState(false)
   const [seating, setSeating] = useState(false)
+  const [restoring, setRestoring] = useState(true)
   const [solveError, setSolveError] = useState<SolveErrorInfo | null>(null)
   const [publishing, setPublishing] = useState(false)
   const [publishError, setPublishError] = useState<string | null>(null)
@@ -62,6 +64,70 @@ export default function App() {
     }
   }, [])
 
+  // After a refresh, restore the saved event: the server keeps the families,
+  // floor plan, published baseline and every run's plan (see AGENTS.md).
+  useEffect(() => {
+    let active = true
+    const restore = async () => {
+      if (!import.meta.env.VITE_API_URL) return
+      const session = loadSession()
+      if (!session) return
+      try {
+        const event = await getEvent(session.eventId)
+        if (!active) return
+        setFamilies(event.families)
+        setFloor(event.floor)
+        setEventId(event.event_id)
+        setPublishedRun(event.published_run)
+        setSourceLabel('Saved event')
+        let restoredPlan = false
+        if (session.runId) {
+          try {
+            const result = await awaitRun(event.event_id, session.runId)
+            if (!active) return
+            setRunId(session.runId)
+            setPlan(result.plan)
+            setLastRunCached(result.cached)
+            setStep(2)
+            restoredPlan = true
+          } catch {
+            // The stored run failed or is gone; keep the event itself.
+            saveSession(event.event_id)
+          }
+        }
+        if (event.published_run) {
+          try {
+            const pub = await getRun(event.event_id, event.published_run)
+            if (active && pub.status === 'done' && pub.plan) {
+              const publishedPlan: Plan = { ...pub.plan, published: true }
+              setPublishedPlan(publishedPlan)
+              setPublishedFamilies(event.families)
+              // No local run (e.g. solved on another device): show the published plan.
+              if (!restoredPlan) {
+                setRunId(event.published_run)
+                setPlan(publishedPlan)
+                setStep(2)
+              }
+            }
+          } catch {
+            // Without the published plan, step 3 still works from the current plan.
+          }
+        }
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) {
+          clearSession() // the event is gone (e.g. the stack was redeployed): start fresh
+        }
+        // Other errors (offline, wrong URL): keep the session and start fresh.
+      }
+    }
+    void restore().finally(() => {
+      if (active) setRestoring(false)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const applyCsv = (text: string, sourceName: string) => {
     const result = parseFamiliesCsv(text)
     setParseResult(result)
@@ -80,6 +146,7 @@ export default function App() {
     setAppliedChanges([])
     setSolveError(null)
     setPublishError(null)
+    clearSession() // a new guest list means a new event on the next solve
     if (result.families.length > 0) setStep(1)
   }
 
@@ -132,6 +199,7 @@ export default function App() {
       const result = await seatEveryone(targetFamilies, hall, eventId, opts?.moveWeight, opts?.useCache)
       setEventId(result.eventId)
       setRunId(result.run)
+      saveSession(result.eventId, result.run)
       setFloor(hall)
       setFamilies(targetFamilies)
       setPlan(result.plan)
@@ -182,6 +250,29 @@ export default function App() {
     setPinsDirty(true)
   }
 
+  const resetEvent = () => {
+    setStep(1)
+    setFamilies([])
+    setParseResult(null)
+    setSourceLabel(null)
+    setEventId(undefined)
+    setRunId(undefined)
+    setPlan(null)
+    setLastRunCached(false)
+    setPublishedRun(null)
+    setPublishedPlan(null)
+    setPublishedFamilies(null)
+    setPinsDirty(false)
+    setFloorDirty(false)
+    setHasReplanDiff(false)
+    setAppliedChanges([])
+    setSolveError(null)
+    setPublishError(null)
+    setFloor(defaultFloor)
+    clearSession()
+    window.scrollTo(0, 0)
+  }
+
   const handleKeepOldPlan = () => {
     if (!publishedPlan || !publishedFamilies || !publishedRun) return
     setPlan(publishedPlan)
@@ -208,6 +299,14 @@ export default function App() {
   const isCurrentPublished = Boolean(runId && publishedRun && runId === publishedRun)
   const isCustomFloor = Boolean(floor && defaultFloor && !floorsEqual(floor, defaultFloor))
 
+  if (restoring) {
+    return (
+      <div className="app-shell">
+        <p style={{ padding: '2rem' }}>Loading your saved plan…</p>
+      </div>
+    )
+  }
+
   return (
     <div className="app-shell">
       <Header
@@ -225,6 +324,7 @@ export default function App() {
         publishing={publishing}
         hasMoved={hasReplanDiff && (plan?.moved.length ?? 0) > 0}
         onPublish={() => void handlePublish()}
+        onNewEvent={resetEvent}
       />
 
       {publishError && (
