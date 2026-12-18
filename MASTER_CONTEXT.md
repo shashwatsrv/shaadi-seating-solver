@@ -11,7 +11,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 
 ## RIGHT NOW (update every session)
 
-- **As of:** Fri 18 Dec 2026, ~15:30 IST (build day 2; feature freeze Sat 19 Dec 22:00 IST; deadline Sun 20 Dec midnight IST)
+- **As of:** Fri 18 Dec 2026, ~16:45 IST (build day 2; feature freeze Sat 19 Dec 22:00 IST; deadline Sun 20 Dec midnight IST)
 - **Repo:** one repo only, `github.com/shashwatsrv/shaadi-seating-solver` (public, MIT).
   The old `-team` planning repo's history was merged into `main` with the SAM branch.
   Everyone works on `main`; run `pre-commit install` once per clone (gitleaks).
@@ -41,8 +41,11 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
   - Task 21 (**done & verified live**, 18 Dec, Shivang): `tools/demo.py` zero-dependency
     (stdlib-only) e2e script. Live run passed all 5 steps: created 128-bit event, uploaded
     120 families (405 guests), initial solve finished in 14.0s (`best_found`, 0 unseated),
-    published baseline, re-planned late family of 6 (`Kapoor Late`) in 6.2s (`optimal`,
-    0 of 411 guests moved).
+    published baseline, re-planned late family of 6 (`Kapoor Late`) in 6.2s (`optimal`).
+    **Correction:** that run printed "0 of 411 guests moved", but `demo.py` always printed 0
+    (it read `moves` instead of `moved`); fixed in `fae5a30`. The real count for that run is
+    unknown: re-run `python tools/demo.py <ApiUrl>` for the live number. Locally the same late
+    family moves 5 to 7 guests, and no table has room for 6 (docs/experiments.md EXP-7).
 - **Frontend UI redesign + tasks 9, 10, 12, 13, 14, 15 built in code, not deployed** (18 Dec, Harsh):
   all three screens restyled in the Haldi/Marigold/Mehndi design (`Rozha One` + `Mukta`, plain CSS,
   no UI library) with a Toran garland header and mobile-responsive layout:
@@ -62,7 +65,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
   - DONE: frontend `types.ts` + `api.ts` follow the API; `frontend/public/sample-floor.json`
     added. Wired to "Seat everyone →" (`d8104d2`).
   - DONE (code, undeployed): tasks 9, 10, 12, 13, 14, 15 frontend — see above.
-  - DONE: task 21 (`tools/demo.py`) — verified live 18 Dec.
+  - DONE: task 21 (`tools/demo.py`) — verified live 18 Dec; move count fixed in `fae5a30`, re-run live once.
   - Task 3 is Harsh's (claimed `66b76c9`): DONE, works on the
     live site. Branch `harsh/seat-button` is a separate scaffold: do not merge, delete.
   - `main` history was squashed/cleaned (`84e4dd6 Initial commit` + 17–18 Dec commits).
@@ -120,3 +123,4 @@ build-plan), Q-8 (adjacency — build-plan), Q-9 (Vite — build-plan).
 | 2.1 | 17 Dec | Task 9 floor plan screen added (undeployed); next action updated to frontend redeploy + task 12 |
 | 2.2 | 18 Dec | Frontend marigold UI redesign (Layout A) + tasks 10, 12, 13, 14, 15 built in code (undeployed); next action updated to Amplify redeploy + live e2e test |
 | 2.3 | 18 Dec | Task 21 (`tools/demo.py`) added and verified live (120 families / 405 guests solved in 14.0s, late family of 6 re-planned in 6.2s with 0 moves); next action updated to Amplify redeploy + task 16 backup video + task 18 writeup |
+| 2.4 | 18 Dec | Corrected task 21: the "0 moves" was a `demo.py` counting bug (fixed `fae5a30`); demo scenario chosen in EXP-7 (late family of 6 with 1 elder moves 5 to 7 guests locally) |
