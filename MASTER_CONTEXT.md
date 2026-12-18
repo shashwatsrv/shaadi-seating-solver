@@ -20,7 +20,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
   save 400, 404, solve, poll, contract-shaped plan, publish, hard rules, late-family re-plan, CORS PUT). The `ApiUrl` is
   in the stack outputs and the group chat, not in this public repo.
 - **Frontend is live on Amplify Hosting** (17 Dec 21:03, Sydney, branch `staging`, manual
-  zip upload). Page, assets and CORS checked. How to get the site URL and redeploy: `CONTEXT.md`.
+  zip upload). Page, assets and CORS checked. Site: https://staging.d1em80jptfmq7z.amplifyapp.com (in the README). How to redeploy: `CONTEXT.md`.
 - **Real solver is live** (task 6, deployed 17 Dec 21:37): "Seat everyone" on the live site
   seats all 120 sample families at 42 tables. Day-1 goal was met at 21:06.
 - **Re-planning works live** (R-15 fixed 17 Dec, `032f2df`): a late family of 6 moved 3 to 6
