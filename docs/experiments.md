@@ -3,9 +3,9 @@
 Measured results only. Never claim improvements without recorded numbers.
 Canonical log — MASTER_CONTEXT.md indexes here.
 
-## EXP-1: CP-SAT feasibility test
+## EXP-1: CP-SAT feasibility test (planning, before the build)
 
-- **Setup:** synthetic data, throwaway code (git-excluded `practice/`, since deleted),
+- **Setup:** synthetic data, throwaway planning code (not in this repo),
   2 cores. Exact family/table counts and random seed: **not recorded — experiment is
   not reproducible as-run.** Treat numbers as directional only.
 - **Hypothesis:** CP-SAT can produce fast, minimal-disruption re-plans.
@@ -22,7 +22,7 @@ Canonical log — MASTER_CONTEXT.md indexes here.
   together-pairs stayed split — show unmet wishes.
 - **Rule:** quote ONLY numbers from the finished build in README/writeup/video.
 
-## EXP-2: AWS practice deploy (ap-southeast-2)
+## EXP-2: AWS trial deploy during planning (ap-southeast-2)
 
 - Step Functions → container Lambda (OR-Tools). Both runs OPTIMAL.
 - Cold ~9s, warm ~0.2s end-to-end. Limits measured: Lambda memory max 3008 MB (2 vCPUs),

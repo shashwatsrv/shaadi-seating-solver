@@ -19,7 +19,7 @@ REJECTED / SUPERSEDED. Never erase reversed decisions; mark them SUPERSEDED.
 | D-11 | Step Functions between API and solver | Solves outlive ~30s API Gateway limit; run visible in demo | Sync invoke, SQS | CONFIRMED |
 | D-12 | SAM template for all IaC | No click-ops; reproducible | Console/manual | CONFIRMED |
 | D-13 | Fixed-grid floor plan first, drag later | UI is the biggest time sink | Drag-and-drop editor | CONFIRMED |
-| D-14 | Planning repo `shaadi-seating-solver-team`; code repo `shaadi-seating-solver` | — | Single repo from start | CONFIRMED — **note:** code repo was created as a copy of the planning repo (see dev log) |
+| D-14 | Code in one public repo, `shaadi-seating-solver` (MIT) | The submission needs a public repo | — | CONFIRMED |
 | D-15 | 6-role agent pipeline in `agents/` (tool-agnostic markdown personas) | Async team + AI-assisted dev; any provider can load personas | Provider-specific config only | CONFIRMED |
 | D-16 | MASTER_CONTEXT.md as index + Right-now block; facts live in one file each | Doc was duplicating AGENTS.md/build-plan/CONTEXT.md; every agent session paid the cost | One giant context file | CONFIRMED |
 | D-17 | No fixed roles — claim tasks from `docs/build-plan.md` Who column | Flexibility; one task per person; never two in same folder | Fixed 3-way role split | CONFIRMED |

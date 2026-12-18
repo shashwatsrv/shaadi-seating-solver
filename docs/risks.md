@@ -9,7 +9,7 @@ Security risk / Deadline risk / Demo risk.
 | R-1 | Teammates' AWS verification/invite/login unconfirmed | Dependency | High | Shivang | OPEN | Blocks all deploys | "Before you start" checklist in build-plan |
 | R-2 | No budget alert configured | Dependency | Medium | Shashwat | CLOSED | Free-plan overage once public URL is live | ~5 min task — do before first deploy (build-plan, "Before you start") |
 | R-3 | More soft rules slow solver | Technical risk | Medium | Anyone | OPEN | Could blow 10s cap | Cap pairs, keep time limit, tune weights |
-| R-4 | Container Lambda issues | Technical risk | Medium | Anyone | MITIGATED | Deploy failure day 3 | Practice-validated; deploy day 1–2 |
+| R-4 | Container Lambda issues | Technical risk | Medium | Anyone | MITIGATED | Deploy failure day 3 | Validated by the planning trial deploy (EXP-2); deploy day 1–2 |
 | R-5 | Cold start on camera | Demo risk | Medium | Anyone | OPEN | First solve after a deploy or a quiet spell takes about 20 s longer (EXP-6) | Warm-up solve just before recording |
 | R-6 | UI eats build time | Deadline risk | High | Anyone | OPEN | Core features slip | Fixed grid only; freeze day 3, 22:00 |
 | R-7 | Public repo leaks secrets/real names | Security risk | High | All | OPEN | DQ/submission risk | Fake names; add gitleaks pre-commit hook (build-plan task 1); no keys ever |
