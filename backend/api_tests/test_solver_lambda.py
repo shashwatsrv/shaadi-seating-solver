@@ -87,3 +87,57 @@ def test_failures_are_raised_for_step_functions_to_catch(call, solver, event_id)
     solver.table.delete_item(Key={"PK": f"EVENT#{event_id}", "SK": f"RUN#{run}"})
     with pytest.raises(RuntimeError, match="has no plan"):
         solver.handler({"event_id": event_id, "run_id": run}, None)
+
+
+def test_second_solve_hits_dynamodb_cache_and_still_supports_publish_and_replan(call, app, solver, event_id):
+    families = [fam("A", 6), fam("B", 4), fam("C", 5), fam("D", 3), fam("E", 7)]
+    save(call, event_id, families)
+    _, first, _ = solve(call, solver, event_id)
+
+    # Fresh event with the same families (in reversed order) and floor hits the DynamoDB cache.
+    ev2 = call("POST /events")[1]["event_id"]
+    save(call, ev2, list(reversed(families)))
+    before_execs = len(app.sfn.list_executions(stateMachineArn=app.STATE_MACHINE_ARN)["executions"])
+    status, start_body = call("POST /events/{id}/solve", {}, id=ev2)
+    assert status == 202 and start_body.get("cached") is True
+    after_execs = len(app.sfn.list_executions(stateMachineArn=app.STATE_MACHINE_ARN)["executions"])
+    assert after_execs == before_execs  # no Step Functions execution started
+
+    run2 = start_body["run"]
+    _, run_body = call("GET /events/{id}/runs/{run}", id=ev2, run=run2)
+    assert run_body["status"] == "done" and run_body.get("cached") is True
+    plan2 = run_body["plan"]
+    assert set(plan2) == {"id", "status", "published", "seats", "unseated", "compromises", "moved"}
+    assert plan2["id"] == run2 and plan2["seats"] == first["seats"]
+
+    # Publishing the cached run and then adding a late family still runs a real baseline re-plan.
+    assert call("POST /events/{id}/publish", {"run": run2}, id=ev2)[0] == 200
+    save(call, ev2, families + [fam("Late", 5)])
+    _, replan_start = call("POST /events/{id}/solve", {}, id=ev2)
+    assert replan_start.get("cached") is not True
+    solver.handler({"event_id": ev2, "run_id": replan_start["run"], "move_weight": 100}, None)
+    replan = call("GET /events/{id}/runs/{run}", id=ev2, run=replan_start["run"])[1]["plan"]
+    assert replan["unseated"] == [] and "Late" in replan["seats"]
+    changed = {n for n, t in plan2["seats"].items() if replan["seats"][n] != t}
+    assert {m["name"] for m in replan["moved"]} == changed
+
+
+def test_use_cache_false_and_floor_edits_bypass_cache(call, solver, event_id):
+    families = [fam("A", 6), fam("B", 4)]
+    save(call, event_id, families)
+    solve(call, solver, event_id)
+
+    # Explicit bypass starts a real run instead of reading cache.
+    ev2 = call("POST /events")[1]["event_id"]
+    save(call, ev2, families)
+    status, body = call("POST /events/{id}/solve", {"use_cache": False}, id=ev2)
+    assert status == 202 and body.get("cached") is not True
+    assert call("GET /events/{id}/runs/{run}", id=ev2, run=body["run"])[1] == {"status": "running"}
+
+    # Changing a heater on the floor plan misses the cache too.
+    ev3 = call("POST /events")[1]["event_id"]
+    custom_floor = {**FLOOR, "heaters": [{"row": 0, "col": 0}]}
+    assert call("PUT /events/{id}", {"families": families, "floor": custom_floor}, id=ev3)[0] == 200
+    status, body3 = call("POST /events/{id}/solve", {}, id=ev3)
+    assert status == 202 and body3.get("cached") is not True
+    assert call("GET /events/{id}/runs/{run}", id=ev3, run=body3["run"])[1] == {"status": "running"}

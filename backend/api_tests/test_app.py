@@ -130,6 +130,35 @@ def test_bad_move_weight_is_400(call):
     assert call("POST /events/{id}/solve", {"move_weight": -1}, id=event_id)[0] == 400
 
 
+def test_bad_use_cache_is_400(call):
+    event_id = saved_event(call)
+    assert call("POST /events/{id}/solve", {"use_cache": "yes"}, id=event_id)[0] == 400
+    assert call("POST /events/{id}/solve", {"use_cache": 1}, id=event_id)[0] == 400
+
+
+def test_cache_key_is_deterministic_and_sensitive_to_changes():
+    from decimal import Decimal
+    from cache import solve_cache_key
+
+    k1 = solve_cache_key(GOOD_FAMILIES, GOOD_FLOOR, None, 100)
+    reordered_fams = list(reversed(GOOD_FAMILIES))
+    reordered_floor = {
+        "tables": list(reversed(GOOD_FLOOR["tables"])),
+        "doors": list(GOOD_FLOOR["doors"]),
+        "heaters": list(GOOD_FLOOR["heaters"]),
+    }
+    decimal_fams = [
+        {**f, "size": Decimal(f["size"]), "elders": Decimal(f["elders"]), "wheelchairs": Decimal(f["wheelchairs"])}
+        for f in reordered_fams
+    ]
+    assert solve_cache_key(decimal_fams, reordered_floor, None, 100) == k1
+
+    moved_heater = {**GOOD_FLOOR, "heaters": [{"row": 2, "col": 2}]}
+    assert solve_cache_key(GOOD_FAMILIES, moved_heater, None, 100) != k1
+    assert solve_cache_key(GOOD_FAMILIES, GOOD_FLOOR, {"Sharma": "T1"}, 100) != k1
+    assert solve_cache_key(GOOD_FAMILIES, GOOD_FLOOR, None, 250) != k1
+
+
 def test_fourth_concurrent_solve_gets_429(call):
     event_id = saved_event(call)
     for _ in range(3):

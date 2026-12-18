@@ -74,12 +74,15 @@ def poll_run(base_url: str, event_id: str, run_id: str, timeout_s: int = 60) -> 
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python tools/demo.py <ApiUrl>")
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    flags = {a for a in sys.argv[1:] if a.startswith("-")}
+    if len(args) < 1 or not flags.issubset({"--fresh"}):
+        print("Usage: python tools/demo.py <ApiUrl> [--fresh]")
         sys.exit(1)
 
-    api_url = sys.argv[1]
-    print(f"Using API: {api_url}\n")
+    api_url = args[0]
+    use_cache = "--fresh" not in flags
+    print(f"Using API: {api_url} (use_cache={use_cache})\n")
 
     # 1. Create event
     _, created = request(api_url, "POST", "/events", {})
@@ -95,11 +98,12 @@ def main():
 
     # 3. Initial solve & poll
     t0 = time.time()
-    _, solve1 = request(api_url, "POST", f"/events/{event_id}/solve", {"move_weight": 100})
+    _, solve1 = request(api_url, "POST", f"/events/{event_id}/solve", {"move_weight": 100, "use_cache": use_cache})
     run1 = solve1["run"]
     res1 = poll_run(api_url, event_id, run1)
     plan1 = res1.get("plan") or {}
-    print(f"[3/5] Solve #1 done in {time.time() - t0:.1f}s (run={run1}, status={plan1.get('status')}, unseated={len(plan1.get('unseated', []))})")
+    cached_note = ", cached" if res1.get("cached") else ""
+    print(f"[3/5] Solve #1 done in {time.time() - t0:.1f}s (run={run1}, status={plan1.get('status')}, unseated={len(plan1.get('unseated', []))}{cached_note})")
 
     # 4. Publish baseline plan
     request(api_url, "POST", f"/events/{event_id}/publish", {"run": run1})
@@ -118,7 +122,7 @@ def main():
     request(api_url, "PUT", f"/events/{event_id}", {"floor": floor, "families": families})
 
     t1 = time.time()
-    _, solve2 = request(api_url, "POST", f"/events/{event_id}/solve", {"move_weight": 100})
+    _, solve2 = request(api_url, "POST", f"/events/{event_id}/solve", {"move_weight": 100, "use_cache": use_cache})
     run2 = solve2["run"]
     res2 = poll_run(api_url, event_id, run2)
     plan2 = res2.get("plan") or {}

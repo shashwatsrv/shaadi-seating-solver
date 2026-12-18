@@ -5,12 +5,17 @@ so a re-plan moves few people, solves, and saves the plan on the run item. Any
 exception is left to Step Functions, which marks the run as failed.
 """
 
+import logging
 import os
+import time
 from decimal import Decimal
 
 import boto3
 
+from backend.api.cache import cache_key_item, extract_cacheable_result, solve_cache_key
 from backend.seating import solve
+
+log = logging.getLogger(__name__)
 
 dynamodb = boto3.resource("dynamodb")
 table = dynamodb.Table(os.environ["TABLE_NAME"])
@@ -53,11 +58,13 @@ def handler(event, context):
     if not meta:
         raise RuntimeError("Event not found")
 
+    move_weight = event.get("move_weight", 100)
+    baseline_seats = _published_seats(event_id, meta)
     result = solve({
         "families": meta["families"],
         "floor": meta["floor"],
-        "baseline": {"seats": _published_seats(event_id, meta)},
-        "move_weight": event.get("move_weight", 100),
+        "baseline": {"seats": baseline_seats},
+        "move_weight": move_weight,
         "time_limit": SOLVE_SECONDS,
     })
     plan = {"id": run_id, "published": False, **result}
@@ -68,6 +75,16 @@ def handler(event, context):
         ExpressionAttributeNames={"#s": "status", "#p": "plan", "#e": "error"},
         ExpressionAttributeValues={":s": "done", ":p": plan},
     )
+
+    cacheable = extract_cacheable_result(result)
+    if cacheable is not None:
+        try:
+            digest = solve_cache_key(meta["families"], meta["floor"], baseline_seats, move_weight)
+            table.put_item(
+                Item={**cache_key_item(digest), "result": cacheable, "updated_at": int(time.time())}
+            )
+        except Exception:
+            log.warning("Failed to store solve result in cache", exc_info=True)
     # Step Functions shows this in the console: a summary, no guest names.
     return {
         "run": run_id,

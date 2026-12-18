@@ -8,6 +8,7 @@ from decimal import Decimal
 
 import boto3
 
+from cache import cache_key_item, extract_cacheable_result, solve_cache_key
 from validate import validate_event
 
 dynamodb = boto3.resource("dynamodb")
@@ -70,7 +71,7 @@ def _run_key(event_id, run_id):
 
 
 def _get_meta(event_id):
-    return table.get_item(Key=_meta_key(event_id)).get("Item")
+    return table.get_item(Key=_meta_key(event_id), ConsistentRead=True).get("Item")
 
 
 def _running_solves():
@@ -120,6 +121,23 @@ def save_event(event_id, event):
                            "tables": len(body["floor"]["tables"])})
 
 
+def _lookup_cached_result(event_id, item, move_weight):
+    """Return a cached solver result dict if this exact solve input was already solved."""
+    plain_item = _plain(item)
+    pub_run_id = plain_item.get("published_run")
+    baseline_seats = None
+    if pub_run_id:
+        pub_run = table.get_item(Key=_run_key(event_id, pub_run_id), ConsistentRead=True).get("Item")
+        if not pub_run or not isinstance(pub_run.get("plan"), dict) or not isinstance(pub_run["plan"].get("seats"), dict):
+            return None
+        baseline_seats = _plain(pub_run["plan"]["seats"])
+    digest = solve_cache_key(plain_item["families"], plain_item["floor"], baseline_seats, move_weight)
+    cached_item = table.get_item(Key=cache_key_item(digest)).get("Item")
+    if not cached_item:
+        return None
+    return extract_cacheable_result(_plain(cached_item.get("result")))
+
+
 def start_solve(event_id, event):
     body = _body(event)
     if body is None:
@@ -127,12 +145,30 @@ def start_solve(event_id, event):
     move_weight = body.get("move_weight", 100)
     if not isinstance(move_weight, int) or isinstance(move_weight, bool) or not 0 <= move_weight <= 10000:
         return _error(400, "move_weight must be a whole number from 0 to 10000")
+    use_cache = body.get("use_cache", True)
+    if not isinstance(use_cache, bool):
+        return _error(400, "use_cache must be true or false")
 
     item = _get_meta(event_id)
     if not item:
         return _error(404, "Event not found")
     if not item.get("families") or not item.get("floor", {}).get("tables"):
         return _error(400, "Save a guest list and a floor plan before solving")
+
+    if use_cache:
+        cached_result = _lookup_cached_result(event_id, item, move_weight)
+        if cached_result is not None:
+            run_id = secrets.token_hex(8)
+            plan = {"id": run_id, "published": False, **cached_result}
+            table.put_item(Item={
+                **_run_key(event_id, run_id),
+                "status": "done",
+                "plan": plan,
+                "cached": True,
+                "started_at": int(time.time()),
+                "move_weight": move_weight,
+            })
+            return _response(202, {"run": run_id, "cached": True})
 
     if _running_solves() >= MAX_RUNNING_SOLVES:
         return _error(429, "Busy: other plans are being worked out. Try again in a few seconds.")
@@ -162,6 +198,8 @@ def get_run(event_id, run_id):
     body = {"status": status}
     if item.get("plan") is not None:
         body["plan"] = item["plan"]
+    if item.get("cached"):
+        body["cached"] = True
     if error:
         body["error"] = error
     return _response(200, body)
