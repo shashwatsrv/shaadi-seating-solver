@@ -31,6 +31,7 @@ export async function seatEveryone(
   families: Family[],
   floor: FloorPlan,
   eventId?: string,
+  moveWeight?: number,
 ): Promise<SolveResult> {
   if (!import.meta.env.VITE_API_URL) {
     throw new Error('VITE_API_URL is not set, so there is no server to send the plan to.')
@@ -45,7 +46,7 @@ export async function seatEveryone(
     id = (await createEvent()).event_id
     await saveEvent(id, families, floor)
   }
-  const { run } = await startSolve(id)
+  const { run } = await startSolve(id, moveWeight)
 
   const giveUpAt = Date.now() + GIVE_UP_MS
   while (Date.now() < giveUpAt) {

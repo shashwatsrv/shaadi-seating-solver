@@ -36,17 +36,17 @@ Planning only: no code here. Architecture, scope and solver rules are in [AGENTS
 | 6 | Solver as a container Lambda, replacing the stub | `infra/`, `backend/` | 2, 4 | Live solve of the sample wedding works | Shashwat (done, checked live 17 Dec) |
 | 7 | api Lambda: all calls, input checks, throttling | `backend/api/` | 2 | Bad input gets a clear 400; a burst of solves gets 429 | Shashwat (done, deployed) |
 | 8 | Guests screen: CSV upload, sample button, bad rows listed | `frontend/` | 3 | Sample loads in one click | Akshat (done, deployed) |
-| 9 | Floor plan screen: grid, warmth colours, doors, heaters, who sits where | `frontend/` | 3 | **400 guests on screen from a live solve** | Devin |
-| 10 | Unseated list and compromises panel | `frontend/` | 9 | Every unmet wish is visible | |
+| 9 | Floor plan screen: grid, warmth colours, doors, heaters, who sits where | `frontend/` | 3 | **400 guests on screen from a live solve** | Devin + Harsh (marigold UI, undeployed) |
+| 10 | Unseated list and compromises panel | `frontend/` | 9 | Every unmet wish is visible | Harsh (built, undeployed) |
 
 ### Sat 19: the feature that wins. Freeze at 22:00
 | # | Task | Folder | Needs | Done when | Who |
 |---|---|---|---|---|---|
 | 11 | Re-plan in the solver: move penalty, hint, list of moves, with tests | `backend/seating/` | 4 | Late family of 6 moves only a few people | Devin (done) |
-| 12 | Publish, and late-change form (add, cancel, change size) | `frontend/`, `backend/api/` | 7, 9 | Works on the live site | |
-| 13 | Moves view: old and new table for each moved family, highlighted on the plan | `frontend/` | 11, 12 | **Full demo story works live** | |
-| 14 | "Why here?" and "Why not table 3?" | `backend/seating/`, `frontend/` | 6, 9 | Answers match the solver's own rules | |
-| 15 | Phone layout; then pin a family; then the slider | `frontend/` | 13 | Each one only if the previous is done | |
+| 12 | Publish, and late-change form (add, cancel, change size) | `frontend/`, `backend/api/` | 7, 9 | Works on the live site | Harsh (built, needs live check) |
+| 13 | Moves view: old and new table for each moved family, highlighted on the plan | `frontend/` | 11, 12 | **Full demo story works live** | Harsh (built, needs live check) |
+| 14 | "Why here?" and "Why not table 3?" | `backend/seating/`, `frontend/` | 6, 9 | Answers match the solver's own rules | Harsh (frontend rules-based, undeployed) |
+| 15 | Phone layout; then pin a family; then the slider | `frontend/` | 13 | Each one only if the previous is done | Harsh (built, undeployed) |
 | 16 | Rough backup video | none | 13 | Saved before sleeping | |
 
 If 13 is not working by 18:00, drop 14 and 15 and all help with 13.

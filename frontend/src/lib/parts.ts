@@ -94,3 +94,9 @@ export function seatedGuests(plan: Plan, parts: Map<string, PartInfo>): number {
   for (const name of Object.keys(plan.seats)) n += parts.get(name)?.size ?? 0
   return n
 }
+
+export function movedGuests(plan: Plan, parts: Map<string, PartInfo>): number {
+  let n = 0
+  for (const m of plan.moved) n += parts.get(m.name)?.size ?? 0
+  return n
+}

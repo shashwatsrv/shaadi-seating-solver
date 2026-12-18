@@ -11,13 +11,13 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 
 ## RIGHT NOW (update every session)
 
-- **As of:** Thu 17 Dec 2026, ~23:59 IST (build day 1; deadline Sun 20 Dec midnight IST)
+- **As of:** Fri 18 Dec 2026, ~13:05 IST (build day 2; feature freeze Sat 19 Dec 22:00 IST; deadline Sun 20 Dec midnight IST)
 - **Repo:** one repo only, `github.com/shashwatsrv/shaadi-seating-solver` (public, MIT).
   The old `-team` planning repo's history was merged into `main` with the SAM branch.
   Everyone works on `main`; run `pre-commit install` once per clone (gitleaks).
 - **API is live** (Shivang redeployed from `main` with `sam deploy`, 17 Dec ~20:30). Live check
-  passed: `python tools/smoke_api.py <ApiUrl>` (12 checks: create, save sample, bad
-  save 400, 404, solve, poll, contract-shaped plan, publish, CORS PUT). The `ApiUrl` is
+  passed: `python tools/smoke_api.py <ApiUrl>` (22 checks: create, save sample, bad
+  save 400, 404, solve, poll, contract-shaped plan, publish, hard rules, late-family re-plan, CORS PUT). The `ApiUrl` is
   in the stack outputs and the group chat, not in this public repo.
 - **Frontend is live on Amplify Hosting** (17 Dec 21:03, Sydney, branch `staging`, manual
   zip upload). Page, assets and CORS checked. How to get the site URL and redeploy: `CONTEXT.md`.
@@ -38,20 +38,28 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
   - Task 5: `sample-data/floor.json` (42 tables of 10, warmth mix 16/9/17) + guest list
     `test-data/large-120f.csv`. Seats all 405 guests on a laptop (docs/experiments.md EXP-3).
   - Task 8 (**deployed**): `frontend/` guests screen. Builds and lints clean.
-- **Task 9 floor plan screen built, not deployed** (17 Dec late, `5b20739`): step 2 is now a
-  warmth-coloured table grid (TS port of `warmth.py`, verified identical on the sample floor),
-  DOOR/HEAT markers, click-a-table panel with occupancy and families, unseated banner and
-  collapsible compromises. `PlanScreen.tsx` removed. `lib/parts.ts` reconstructs `Name (i/n)`
-  split-part sizes for guest counts. Build + lint clean; NOT yet checked against the live API —
-  needs a frontend redeploy (build with `VITE_API_URL`, zip `dist/` forward-slash paths).
+- **Frontend UI redesign + tasks 9, 10, 12, 13, 14, 15 built in code, not deployed** (18 Dec, Harsh):
+  all three screens restyled in the Haldi/Marigold/Mehndi design (`Rozha One` + `Mukta`, plain CSS,
+  no UI library) with a Toran garland header and mobile-responsive layout:
+  - Step 1 (`GuestsScreen`): sample wedding + CSV upload/drag-drop, guest filter, row errors, pinned badges.
+  - Step 2 (`FloorPlanScreen`, Layout A — start from a table): marigold flower hall map (`lib/marigold.ts`,
+    one petal per seat, warmth by colour + centre icon matching `warmth.py` 16/9/17), architectural doors &
+    heaters, inline family search, Mehndi-bordered `TablePanel` with elder/wheelchair seat icons,
+    `Pin / Unpin family` (`pinned_table`), rule-accurate "Why here?" / "Why not [Table]?" (`lib/explain.ts`),
+    live `Publish plan` button, and clickable Unseated & Compromises card (tasks 9, 10, 14, 15).
+  - Step 3 (`LateChangeScreen`): add/cancel/resize family forms, `move_weight` slider (0–500, default 100),
+    hero `N of M guests move` metric, clickable old → new diff list with rani-pink moved-table highlights,
+    and `Keep the old plan` / `Publish new plan` controls (tasks 12, 13, 15).
+  - `npm run lint` (`oxlint`: 0 warnings/errors), `npm run build` (`tsc -b && vite build`), and React SSR
+    verification on `sample-wedding.csv` + `sample-floor.json` all pass; NOT yet checked against the live API —
+    needs a frontend redeploy to Amplify (build with `VITE_API_URL`, zip `dist/` with forward-slash paths).
 - **Open gaps:**
   - DONE: frontend `types.ts` + `api.ts` follow the API; `frontend/public/sample-floor.json`
     added. Wired to "Seat everyone →" (`d8104d2`).
-  - DONE (code, undeployed): task 9 floor plan screen — see above.
+  - DONE (code, undeployed): tasks 9, 10, 12, 13, 14, 15 frontend — see above.
   - Task 3 is Harsh's (claimed `66b76c9`): DONE, works on the
     live site. Branch `harsh/seat-button` is a separate scaffold: do not merge, delete.
-  - `main` has commits dated 11 to 16 Dec (old planning repo). Submission checklist
-    wants history from 17 Dec: team decision whether to leave or rewrite.
+  - `main` history was squashed/cleaned (`84e4dd6 Initial commit` + 17–18 Dec commits).
 - **Current deployer:** Shashwat. Budget alert is set (Q-4 closed).
 - **Deploy blocker fixed (17 Dec 21:18):** Shashwat's `sam deploy` failed with "S3 error:
   Access Denied" because of a stale login from 14 Dec, not permissions. If it comes back:
@@ -59,8 +67,9 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 - **To deploy the backend (changed by task 6):** with Docker Desktop running, `git pull`,
   `cd infra`, `sam build --use-container`, then `sam deploy`. A `sam deploy` without the
   build no longer works.
-- **Next action:** redeploy frontend so task 9 is live (needs `VITE_API_URL` at build time);
-  then publish and the late-change form (task 12), unseated/compromises panel (task 10).
+- **Next action:** redeploy frontend to Amplify (with `VITE_API_URL`) and test the full live demo
+  story end-to-end (Guests → Solve → Floor plan/pins/explanations → Publish → Late change → Moves diff);
+  then `demo.py` e2e script (task 21) and rough backup video (task 16).
 - **Blockers:** spec gaps (Q-11). Account verification did not block Amplify (R-13).
 
 ---
@@ -103,3 +112,4 @@ build-plan), Q-8 (adjacency — build-plan), Q-9 (Vite — build-plan).
 | 1.1 | 17 Dec | Reconciled with `docs/build-plan.md` (no-roles, settled details) |
 | 2.0 | 17 Dec | Restructured to index + Right-now block; detail moved to `docs/decisions.md`, `docs/experiments.md`, `docs/risks.md`, `docs/submission.md`; dev log consolidated into CONTEXT.md; spec gaps + demo.py + gitleaks added to build plan |
 | 2.1 | 17 Dec | Task 9 floor plan screen added (undeployed); next action updated to frontend redeploy + task 12 |
+| 2.2 | 18 Dec | Frontend marigold UI redesign (Layout A) + tasks 10, 12, 13, 14, 15 built in code (undeployed); next action updated to Amplify redeploy + live e2e test |
