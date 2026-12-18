@@ -55,7 +55,7 @@ Explanations ("Why here?", "Why not?") run in the browser (frontend/src/lib/expl
 ```
 - **Region: `ap-southeast-2` (Sydney).** The AWS account is a Free plan "project" (new AWS experience) created there, and Regional resources must live in the project's Region. Do not create Lambda or API Gateway in us-east-1.
 - **Infrastructure as code:** one AWS SAM template in the repo. No click-ops resources.
-- **Solver Lambda is a container image**, because OR-Tools is too large for a zip. This account caps Lambda memory at **3008 MB, which gives 2 vCPUs** (measured 14 Dec); use 3008 MB for the solver. Run CP-SAT with a **fixed 8 search threads, not one per CPU**: with 2, re-plans on Lambda often stalled and moved far too many people (docs/experiments.md EXP-5). The feasibility test also ran on 2 cores, so its timings carry over.
+- **Solver Lambda is a container image**, because OR-Tools is too large for a zip. This account caps Lambda memory at **3008 MB, which gives 2 vCPUs** (measured in pre-build plans); use 3008 MB for the solver. Run CP-SAT with a **fixed 8 search threads, not one per CPU**: with 2, re-plans on Lambda often stalled and moved far too many people (docs/experiments.md EXP-5). The feasibility test also ran on 2 cores, so its timings carry over.
 - **Account Lambda concurrency is 10** (new-account limit). Throttle API Gateway and cap concurrent solves well below that so the site cannot lock itself out.
 - **Cold start** of the solver container adds about 20 s to the first solve after a deploy (measured 17 Dec, docs/experiments.md EXP-6). Warm it up before recording the demo.
 - **Solving is asynchronous.** A solve can take 10 s or more and API Gateway cuts requests at about 30 s, so `POST /solve` starts a Step Functions run and the client polls.
@@ -130,7 +130,7 @@ Nothing is trained: this is a constraint solver, not ML. It assigns **families, 
 | Step Functions between API and solver | Solves outlive API Gateway's ~30 s timeout; the run is also visible on camera for the AWS part of the demo. |
 | Fixed-grid floor plan first, drag and drop later | UI is the biggest time sink. |
 
-## Feasibility test (10 Dec, throwaway code, synthetic data, 2 cores)
+## Feasibility test (pre-build plans, throwaway code, synthetic data, 2 cores)
 | Case | First plan | Re-plan for a late family of 6 | Existing guests moved | Moved if re-run from scratch |
 |---|---|---|---|---|
 | Simple (5 runs) | under 1 s, optimal | under 1 s | 5 to 7 | 255 to 388 |
