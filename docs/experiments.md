@@ -3,7 +3,7 @@
 Measured results only. Never claim improvements without recorded numbers.
 Canonical log — MASTER_CONTEXT.md indexes here.
 
-## EXP-1: CP-SAT feasibility test (10 Dec)
+## EXP-1: CP-SAT feasibility test
 
 - **Setup:** synthetic data, throwaway code (git-excluded `practice/`, since deleted),
   2 cores. Exact family/table counts and random seed: **not recorded — experiment is
@@ -22,15 +22,15 @@ Canonical log — MASTER_CONTEXT.md indexes here.
   together-pairs stayed split — show unmet wishes.
 - **Rule:** quote ONLY numbers from the finished build in README/writeup/video.
 
-## EXP-2: AWS practice deploy (14 Dec, ap-southeast-2)
+## EXP-2: AWS practice deploy (ap-southeast-2)
 
 - Step Functions → container Lambda (OR-Tools). Both runs OPTIMAL.
 - Cold ~9s, warm ~0.2s end-to-end. Limits measured: Lambda memory max 3008 MB (2 vCPUs),
-  account concurrency 10. **As of 14 Dec** — re-verify if AWS changes them.
+  account concurrency 10. Re-verify if AWS changes them.
 - Stack deleted after; SAM managed bucket stack (`aws-sam-cli-managed-default`) kept.
 - **Lesson:** keep Docker Desktop running for `sam build`; warm up solver before demo.
 
-## EXP-3: Full-scale solver validation (first plan done 17 Dec; late change still to do)
+## EXP-3: Full-scale solver validation (first plan done; late change still to do)
 
 - **Setup:** `python tools/solve_sample.py` with `test-data/large-120f.csv` (120 families,
   405 guests, 67 elders, 17 wheelchair users) and `sample-data/floor.json` (42 tables of
@@ -46,7 +46,7 @@ Canonical log — MASTER_CONTEXT.md indexes here.
   between takes (see risks.md R-11). Consider `num_workers=1` for the demo take if it
   stays fast enough.
 
-## EXP-4: Solver container, run locally (17 Dec)
+## EXP-4: Solver container, run locally
 
 - **Setup:** the image `sam build` makes for task 6, in Docker with Lambda's limits (2 CPUs,
   3008 MB), behind the real `backend/api/app.py` with moto for DynamoDB. Same sample
@@ -56,7 +56,7 @@ Canonical log — MASTER_CONTEXT.md indexes here.
   (7 guests) moved, everyone seated.
 - **Still to record:** the same on Lambda, with the cold start.
 
-## EXP-5: Real solver on Lambda (17 Dec, live stack)
+## EXP-5: Real solver on Lambda (live stack)
 
 - **Setup:** task 6 deployed, 3008 MB Lambda (2 vCPUs, so 2 search threads), same sample
   wedding. `python tools/smoke_api.py` passed all 22 checks.
@@ -71,7 +71,7 @@ Canonical log — MASTER_CONTEXT.md indexes here.
   8 threads gave the 3-guest optimum 6 of 6 times in 3 to 4 s.
 - EXP-4 missed this: Docker still reports all the laptop's cores, so it ran 16 threads.
 
-## EXP-6: Re-plans on Lambda with 8 search threads (17 Dec, live stack)
+## EXP-6: Re-plans on Lambda with 8 search threads (live stack)
 
 - **Change:** fixed 8 search threads instead of one per CPU (`032f2df`). Everything else as EXP-5.
 - **Same event and published plan as EXP-5, 6 runs:** 6 of 6 `optimal`, 3 guests (1 family)
@@ -84,7 +84,7 @@ Canonical log — MASTER_CONTEXT.md indexes here.
 - **Cold start:** the first solve after a deploy takes about 20 s longer (23 s for a re-plan
   that takes about 5 s warm).
 
-## EXP-7: Which late change to demo, and the `demo.py` count (18 Dec, local, 2 cores)
+## EXP-7: Which late change to demo, and the `demo.py` count (local, 2 cores)
 
 - **`demo.py` bug:** it read `plan["moves"]`, but the contract key is `moved`, and its entries
   have no size, so it always printed "0 guests moved". The "0 of 411" live result for task 21
@@ -113,7 +113,7 @@ Canonical log — MASTER_CONTEXT.md indexes here.
   in the moto run, which tells the story best. Rehearse it once on the live site, and quote
   only the live number.
 
-## EXP-8: Re-plans cut short on Lambda, and a greedy starting plan (18 Dec)
+## EXP-8: Re-plans cut short on Lambda, and a greedy starting plan
 
 - **Live, before the fix** (`305e4c7` deployed; late family of 6 with 1 elder; 10 API runs + 3 browser runs):
   4 of 10 API re-plans hit the 10 s cap (`best_found`) and moved 11, 18, 17 and 18 guests; the other 6 were
@@ -130,6 +130,6 @@ Canonical log — MASTER_CONTEXT.md indexes here.
 - **After, same 24 runs:** late family seated in 24 of 24, 4 to 13 guests moved. At the real 10 s limit on
   1 core: 12 of 12 `optimal` in 3 to 6 s, 7 or 8 moved. Tests: `backend/seating/tests/test_repair.py`
   (its regression test fails on the old solver).
-- **Live on Lambda after deploying `674476a`** (18 Dec ~20:45, same 10-run loop plus one warm-up): 11 of 11
+- **Live on Lambda after deploying `674476a`** (same 10-run loop plus one warm-up): 11 of 11
   re-plans `optimal` in 3.2 to 6.8 s, 4 to 9 guests moved, none unseated. Before: 6 of 10 `optimal`, 4 hit the
   cap with 11 to 18 moved. On the live site: "7 of 411 guests move", `Optimal re-plan`, 6.6 s.

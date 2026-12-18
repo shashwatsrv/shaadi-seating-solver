@@ -1,4 +1,4 @@
-# Build plan, 17 to 20 Dec
+# Build plan
 
 Planning only: no code here. Architecture, scope and solver rules are in [AGENTS.md](../AGENTS.md). This file says what to do, in what order, and settles the details that were still open.
 
@@ -19,46 +19,47 @@ Planning only: no code here. Architecture, scope and solver rules are in [AGENTS
 
 ## Tasks
 
-### Thu 17: live skeleton, then solver
+### Day 1: live skeleton, then solver
 | # | Task | Folder | Needs | Done when | Who |
 |---|---|---|---|---|---|
 | 1 | Create the empty public repo `shaadi-seating-solver`, add licence, short README, and a **gitleaks pre-commit hook** (~10 min). | root | — | All three have pushed a commit | |
 | 2 | SAM template: HTTP API, api Lambda, DynamoDB, Step Functions returning a fixed stub plan | `infra/`, `backend/api/` | 1 | `POST /solve` then polling returns the stub | Shivang (done, deployed) |
-| 3 | Vite React app with one button that solves and shows the stub; deploy on Amplify | `frontend/` | 1 (live test needs 2) | **Button on the live site shows the stub plan** | Harsh (done, checked live 17 Dec) |
+| 3 | Vite React app with one button that solves and shows the stub; deploy on Amplify | `frontend/` | 1 (live test needs 2) | **Button on the live site shows the stub plan** | Harsh (done, checked live) |
 | 4 | Solver with tests: warmth, splitting, hard rules, penalties, 10 s cap | `backend/seating/` | 1 | All solver tests below pass on a laptop | Devin (done) |
 | 5 | Sample wedding: about 400 guests, 120 families, 42 tables of 10, invented names | `sample-data/` | 1 | Solver seats it on a laptop; time and status noted | Shashwat (done) |
 
 2, 3 and 4 touch different folders, so they can run at the same time. If 2 and 3 are not working together by 14:00, everyone stops and fixes that.
 
-### Fri 18: real plan on screen
+### Day 2: real plan on screen
 | # | Task | Folder | Needs | Done when | Who |
 |---|---|---|---|---|---|
-| 6 | Solver as a container Lambda, replacing the stub | `infra/`, `backend/` | 2, 4 | Live solve of the sample wedding works | Shashwat (done, checked live 17 Dec) |
+| 6 | Solver as a container Lambda, replacing the stub | `infra/`, `backend/` | 2, 4 | Live solve of the sample wedding works | Shashwat (done, checked live) |
 | 7 | api Lambda: all calls, input checks, throttling | `backend/api/` | 2 | Bad input gets a clear 400; a burst of solves gets 429 | Shashwat (done, deployed) |
 | 8 | Guests screen: CSV upload, sample button, bad rows listed | `frontend/` | 3 | Sample loads in one click | Akshat (done, deployed) |
-| 9 | Floor plan screen: grid, warmth colours, doors, heaters, who sits where | `frontend/` | 3 | **400 guests on screen from a live solve** | Devin + Harsh (done, checked live 18 Dec) |
-| 10 | Unseated list and compromises panel | `frontend/` | 9 | Every unmet wish is visible | Harsh (done, checked live 18 Dec) |
+| 9 | Floor plan screen: grid, warmth colours, doors, heaters, who sits where | `frontend/` | 3 | **400 guests on screen from a live solve** | Devin + Harsh (done, checked live) |
+| 10 | Unseated list and compromises panel | `frontend/` | 9 | Every unmet wish is visible | Harsh (done, checked live) |
 
-### Sat 19: the feature that wins. Freeze at 22:00
+### Day 3: the feature that wins. Freeze at 22:00
 | # | Task | Folder | Needs | Done when | Who |
 |---|---|---|---|---|---|
 | 11 | Re-plan in the solver: move penalty, hint, list of moves, with tests | `backend/seating/` | 4 | Late family of 6 moves only a few people | Devin (done) |
-| 12 | Publish, and late-change form (add, cancel, change size) | `frontend/`, `backend/api/` | 7, 9 | Works on the live site | Harsh (done, checked live 18 Dec) |
-| 13 | Moves view: old and new table for each moved family, highlighted on the plan | `frontend/` | 11, 12 | **Full demo story works live** | Harsh (done, checked live 18 Dec) |
-| 14 | "Why here?" and "Why not table 3?" | `backend/seating/`, `frontend/` | 6, 9 | Answers match the solver's own rules | Harsh (frontend rules-based, deployed 18 Dec) |
-| 15 | Phone layout; then pin a family; then the slider | `frontend/` | 13 | Each one only if the previous is done | Harsh (done, deployed 18 Dec) |
+| 12 | Publish, and late-change form (add, cancel, change size) | `frontend/`, `backend/api/` | 7, 9 | Works on the live site | Harsh (done, checked live) |
+| 13 | Moves view: old and new table for each moved family, highlighted on the plan | `frontend/` | 11, 12 | **Full demo story works live** | Harsh (done, checked live) |
+| 14 | "Why here?" and "Why not table 3?" | `backend/seating/`, `frontend/` | 6, 9 | Answers match the solver's own rules | Harsh (frontend rules-based, deployed) |
+| 15 | Phone layout; then pin a family; then the slider | `frontend/` | 13 | Each one only if the previous is done | Harsh (done, deployed) |
 | 16 | Rough backup video | none | 13 | Saved before sleeping | |
 
 If 13 is not working by 18:00, drop 14 and 15 and all help with 13.
 
-### Sun 20: ship
+### Day 4: ship
 | # | Task | Needs | Done when | Who |
 |---|---|---|---|---|
-| 17 | Bug fixes only | 13 | Full story run three times without a fault | Shashwat + Claude Code (18 Dec: 8 live paths passed, no faults; see CONTEXT.md log) |
-| 18 | README and writeup: problem, build, where AWS fits, AI tools used | 13 | Read once by someone who did not write it | Shashwat + Claude Code (drafted 18 Dec; needs a read by someone else, and the AI-tools gaps filled) |
+| 17 | Bug fixes only | 13 | Full story run three times without a fault | Shashwat + Claude Code (8 live paths passed, no faults; see CONTEXT.md log) |
+| 18 | README and writeup: problem, build, where AWS fits, AI tools used | 13 | Read once by someone who did not write it | Shashwat + Claude Code (drafted; needs a read by someone else, and the AI-tools gaps filled) |
 | 19 | Final video, under 3 min, AWS on screen | 17 | On YouTube by 16:00 | |
-| 20 | Submit | 18, 19 | Submitted by 20:00 (the form closes at midnight) | |
+| 20 | Submit | 18, 19, 22 | Submitted by 20:00 (the form closes at midnight) | |
 | 21 | `demo.py` end-to-end script against the live API: load sample → solve → add late family → solve → publish. Doubles as e2e test, backup demo, and throttle check | root/tools | 13 | One command reproduces the whole demo story | Shivang (done; move count fixed `fae5a30`) |
+| 22 | Remove `CONTEXT.md` and `AGENTS.md` from the repo before submitting (internal notes; the only docs that still carry dates). First move what the submission needs into the README or writeup: the AI-tools list (`docs/writeup.md` cites the CONTEXT.md log) and the data contract. Then fix the references to them in `README.md`, `MASTER_CONTEXT.md`, `agents/`, `docs/` and code comments in `frontend/src/` (`git grep -E 'CONTEXT\.md\|AGENTS\.md'`) | 18 | Neither file is in the repo and nothing points at them | |
 
 ## Settled details
 These were open. Change one only if it turns out wrong, and then update this file.
@@ -93,7 +94,7 @@ Families and floor plan sit in one item. At 120 families that should be well und
 
 **Solver determinism:** fix `random_seed` for the demo scenario and rehearse it once. Multi-worker CP-SAT is non-deterministic — "only N moved" can drift between takes.
 
-## Spec gaps to settle (found 17 Dec — confirm before coding; change the contract in AGENTS.md in the same commit)
+## Spec gaps to settle (confirm before coding; change the contract in AGENTS.md in the same commit)
 
 1. **Pins can make the model infeasible.** Pins and keep-apart are both hard rules; two pinned feuding families (or pins over capacity) return no plan, breaking "always returns a plan". Either validate pins in the `validate` step and 400 with the conflict named, or make pins a heavy penalty. Add a solver test either way.
 2. **Family identity is the name.** A rename breaks the "moved" diff, and `Name (1/2)` can collide with a real name. Add an `id` field to the family contract when the contract is agreed, while it's cheap.

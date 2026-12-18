@@ -52,11 +52,11 @@ equivalent sub-agent/task mechanism.
 
 ## Hackathon pragmatism (overrides ceremony)
 
-This is a 4-day build (17–20 Dec). Use the pipeline *selectively*:
+This is a 4-day build. Use the pipeline *selectively*:
 
-- **17 Dec:** Architect finalizes SAM skeleton; Engineer builds end-to-end stub.
-- **18–19 Dec:** Engineer implements stories; Tester gates solver + API; UX specs guide UI.
-- **20 Dec:** Tester runs release checklist; Engineer fixes P0/P1 only.
+- **Day 1:** Architect finalizes SAM skeleton; Engineer builds end-to-end stub.
+- **Days 2–3:** Engineer implements stories; Tester gates solver + API; UX specs guide UI.
+- **Day 4:** Tester runs release checklist; Engineer fixes P0/P1 only.
 - Skip full PRD/design-doc ceremony where CONTEXT.md already answers the question — cite it
   instead of duplicating it.
 

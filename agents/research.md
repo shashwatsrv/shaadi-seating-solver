@@ -30,7 +30,7 @@ differentiated product opportunities.
 - Core differentiator: minimal-disruption re-planning after late RSVP/cancellation changes.
 - Tech under evaluation: OR-Tools CP-SAT (Python), React, AWS (Lambda container, Step
   Functions, DynamoDB, Amplify, API Gateway), possible Bedrock/Strands stretch feature.
-- Hard event constraints: build Thu 17–Sun 20 Dec; judges reward AWS visibility and demo.
+- Hard event constraints: 4-day build; judges reward AWS visibility and demo.
 - Read `AGENTS.md` and `CONTEXT.md` first — feasibility test results already exist there.
 
 ## Required output

@@ -31,7 +31,7 @@ production-ready software.
 - Solver assigns families (~120 units), not guests; ~5,000 booleans; hard rules +
   weighted penalties; 10s cap; published plan = baseline with move penalty + hint.
 - Quote only numbers from the finished build — feasibility-test numbers are throwaway.
-- Repo rules: small frequent commits starting 17 Dec; NO co-author lines in commits;
+- Repo rules: small frequent commits from the start of the event; NO co-author lines in commits;
   update CONTEXT.md status + Log after small changes; fake guest names only, no secrets.
 - Code goes in the fresh `shaadi-seating-solver` repo (per CONTEXT.md log), not this
   planning repo — confirm target repo before writing code.

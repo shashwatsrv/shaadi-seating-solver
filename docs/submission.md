@@ -8,7 +8,7 @@ Canonical submission doc — MASTER_CONTEXT.md indexes here.
   AI tools used).
 - Judging criteria: idea/impact, built on AWS, design/usability, execution, demo video.
 - **Judges see only the submission — AWS must be visible in the video.**
-- Repo history must match event dates: commit small and often from 17 Dec.
+- Repo history must match event dates: commit small and often from the start of the event.
 - Fake guest names only; no secrets.
 
 ## Judging criteria → evidence map
@@ -37,13 +37,13 @@ Canonical submission doc — MASTER_CONTEXT.md indexes here.
 Problem → build (architecture + solver approach) → where AWS fits (each service's role)
 → AI tools used (fill from dev log "AI tools" column — do not reconstruct from memory).
 
-## Submission checklist (Sun 20)
+## Submission checklist (day 4)
 
-- [ ] Public repo with clean history starting 17 Dec
+- [ ] Public repo with clean history from the start of the event
 - [ ] Live deployment URL working
 - [ ] `demo.py` e2e passes against live API (load → solve → late family → solve → publish)
 - [ ] Video <3min recorded (warm solver beforehand — cold start ~9s)
 - [ ] Writeup complete incl. AI tools used
 - [ ] No secrets/real names in repo (gitleaks clean)
-- [ ] Rough backup video recorded Sat 19
+- [ ] Rough backup video recorded on day 3
 - [ ] Submit by 20:00 IST (form closes at midnight)

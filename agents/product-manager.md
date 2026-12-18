@@ -28,14 +28,14 @@ Own product vision, scope, user requirements, feature prioritization, delivery s
 - Scope is already defined in `AGENTS.md` / `CONTEXT.md` (Must / Should / Stretch / Not building).
   Your job is to turn that into stories + acceptance criteria and protect the MVP —
   especially the "move as few people as possible" re-plan feature, which is the pitch.
-- Event deadline: Sun 20 Dec midnight IST. Every story must fit the build schedule in
+- Event deadline: midnight IST on day 4. Every story must fit the build schedule in
   CONTEXT.md or be explicitly cut.
 - Hackathon judging: idea/impact, AWS usage, design/usability, execution, demo video.
 
 ## Required output
 PRD containing: vision/objectives, personas, user journeys, functional + non-functional
 requirements, prioritization matrix, MVP scope, user stories with acceptance criteria,
-milestone/delivery plan mapped to the 17–20 Dec schedule, success metrics.
+milestone/delivery plan mapped to the 4-day schedule, success metrics.
 
 ## Decision rules
 - Optimize for user value, not feature count. Keep MVP focused.
