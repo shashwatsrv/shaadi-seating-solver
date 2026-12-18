@@ -46,10 +46,12 @@ Built for **AWS Winter Hacks** (WeMakeDevs). Rules: https://www.wemakedevs.org/a
 ## Architecture
 ```
 React on Amplify Hosting
-  -> API Gateway -> Lambda "api" (save data, start solve, poll status)
+  -> API Gateway -> Lambda "api" (check input, save data, start solve, poll status, publish)
        -> Step Functions "solve-plan"
-            validate -> solve -> diff + explain -> save
+            Solve (container Lambda: solve, diff against the published plan, save)
+            on failure -> MarkFailed (writes "failed" to DynamoDB)
        -> DynamoDB (event, tables, families, plan versions)
+Explanations ("Why here?", "Why not?") run in the browser (frontend/src/lib/explain.ts).
 ```
 - **Region: `ap-southeast-2` (Sydney).** The AWS account is a Free plan "project" (new AWS experience) created there, and Regional resources must live in the project's Region. Do not create Lambda or API Gateway in us-east-1.
 - **Infrastructure as code:** one AWS SAM template in the repo. No click-ops resources.

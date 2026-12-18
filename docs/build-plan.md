@@ -54,7 +54,7 @@ If 13 is not working by 18:00, drop 14 and 15 and all help with 13.
 ### Sun 20: ship
 | # | Task | Needs | Done when | Who |
 |---|---|---|---|---|
-| 17 | Bug fixes only | 13 | Full story run three times without a fault | |
+| 17 | Bug fixes only | 13 | Full story run three times without a fault | Shashwat + Claude Code (18 Dec: 8 live paths passed, no faults; see CONTEXT.md log) |
 | 18 | README and writeup: problem, build, where AWS fits, AI tools used | 13 | Read once by someone who did not write it | Shashwat + Claude Code (drafted 18 Dec; needs a read by someone else, and the AI-tools gaps filled) |
 | 19 | Final video, under 3 min, AWS on screen | 17 | On YouTube by 16:00 | |
 | 20 | Submit | 18, 19 | Submitted by 20:00 (the form closes at midnight) | |
