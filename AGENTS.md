@@ -89,7 +89,7 @@ Nothing is trained: this is a constraint solver, not ML. It assigns **families, 
 2. Split families bigger than a table; rate each table warm, OK or draughty.
 3. One boolean per family per table (about 5,000), plus an "unseated" boolean per family.
 4. Add hard rules, then penalties.
-5. If a plan has been published, add the moving penalty and pass that plan as the solution hint.
+5. If a plan has been published, add the moving penalty. Hint the solver with a complete starting plan: the published seats, with the changes seated greedily at the fewest guests moved (`repair.py`, EXP-8).
 6. Search for the lowest total penalty, **capped at 10 s**.
 7. Return seats, unseated, compromises, moves. Publishing makes the plan the new baseline.
 

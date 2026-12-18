@@ -24,6 +24,7 @@ import time
 from ortools.sat.python import cp_model
 
 from .costs import DEFAULT_MOVE_WEIGHT, baseline_table_for, build_cost_matrix, unseated_cost
+from .repair import greedy_replan
 from .split import split_families
 from .warmth import rate_tables
 
@@ -55,7 +56,10 @@ def _adjacent_table_pairs(tables):
 def _build_and_solve(parts, tables, warmth, costs, unseated_costs,
                      baseline_seats, move_weight, sit_pairs, feud_pairs,
                      adjacent_pairs, pins_relaxed, time_limit, seed,
-                     hint_seats):
+                     start=None):
+    """Build the model and solve it. `start` ({part: table or None}) is a complete
+    plan obeying the hard rules; when given, every variable is hinted from it so
+    CP-SAT takes it as its first solution and only returns something better."""
     model = cp_model.CpModel()
     tids = [t["id"] for t in tables]
     tinfo = {t["id"]: t for t in tables}
@@ -108,6 +112,8 @@ def _build_and_solve(parts, tables, warmth, costs, unseated_costs,
 
     # Pair terms: sit-together wishes.
     split_terms = []
+    pair_vars = []  # (var, [(part, table), ...]): var is 1 iff all those seats are taken
+    split_vars = []  # (var, a, b): var is 1 iff a and b are not at the same table
     for a, b in sit_pairs:
         together = []
         for tid in tids:
@@ -117,10 +123,12 @@ def _build_and_solve(parts, tables, warmth, costs, unseated_costs,
             y = model.NewBoolVar(f"t_{a}_{b}_{tid}")
             model.AddMultiplicationEquality(y, [xa, xb])
             together.append(y)
+            pair_vars.append((y, [(a, tid), (b, tid)]))
         if together:
             s = model.NewBoolVar(f"split_{a}_{b}")
             model.Add(s + sum(together) == 1)
             split_terms.append(s)
+            split_vars.append((s, a, b))
 
     # Pair terms: feuding families at adjacent tables (penalty, not hard).
     adj_terms = []
@@ -137,6 +145,7 @@ def _build_and_solve(parts, tables, warmth, costs, unseated_costs,
                 prod = model.NewBoolVar(f"adj_{a}_{b}_{ta}_{tb}")
                 model.AddMultiplicationEquality(prod, [xa, xb])
                 adj_terms.append(prod)
+                pair_vars.append((prod, [(a, ta), (b, tb)]))
             if adj_count > MAX_ADJACENT_PRODUCTS:
                 break
         if adj_count > MAX_ADJACENT_PRODUCTS:
@@ -157,13 +166,17 @@ def _build_and_solve(parts, tables, warmth, costs, unseated_costs,
             obj.append(-PIN_VIOLATION_PENALTY * var)  # reward honoring the pin
     model.Minimize(sum(obj))
 
-    # Hint from the published baseline.
-    if hint_seats:
+    if start is not None:
         for p in parts:
-            st = baseline_table_for(p, hint_seats)
-            if st and (p["name"], st) in x:
-                model.AddHint(x[(p["name"], st)], 1)
+            st = start.get(p["name"])
+            for tid in tids:
+                if (p["name"], tid) in x:
+                    model.AddHint(x[(p["name"], tid)], 1 if tid == st else 0)
             model.AddHint(unseated[p["name"]], 0 if st else 1)
+        for var, seats in pair_vars:
+            model.AddHint(var, int(all(start.get(n) == tid for n, tid in seats)))
+        for var, a, b in split_vars:
+            model.AddHint(var, int(not (start.get(a) and start.get(a) == start.get(b))))
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit
@@ -292,20 +305,27 @@ def solve(payload: dict) -> dict:
     unc = {p["name"]: unseated_cost(p) for p in parts}
     adjacent_pairs = _adjacent_table_pairs(tables)
 
+    # Re-plans: start CP-SAT from a complete plan that keeps the published seats
+    # and seats the changes with as few moves as a quick greedy search finds. The
+    # solver can then only improve on it. Hinting just the old seats left new
+    # families unseated, and on Lambda 4 of 10 re-plans hit the time limit with
+    # 11 to 18 guests moved instead of 4 to 10 (docs/experiments.md EXP-8).
+    start = None
+    if baseline_seats:
+        start = greedy_replan(parts, tables, costs, baseline_seats, feud_pairs)
+
     # Try with hard pins; on infeasible, retry with pins as a heavy reward.
     solver, status, x, unseated, model = _build_and_solve(
         parts, tables, warmth, costs, unc, baseline_seats, move_weight,
         sit_pairs, feud_pairs, adjacent_pairs,
-        pins_relaxed=False, time_limit=time_limit, seed=seed,
-        hint_seats=baseline_seats)
+        pins_relaxed=False, time_limit=time_limit, seed=seed, start=start)
     pins_relaxed = False
     if status == cp_model.INFEASIBLE:
         pins_relaxed = True
         solver, status, x, unseated, model = _build_and_solve(
             parts, tables, warmth, costs, unc, baseline_seats, move_weight,
             sit_pairs, feud_pairs, adjacent_pairs,
-            pins_relaxed=True, time_limit=time_limit, seed=seed,
-            hint_seats=baseline_seats)
+            pins_relaxed=True, time_limit=time_limit, seed=seed, start=start)
 
     has_solution = status in (cp_model.OPTIMAL, cp_model.FEASIBLE)
     if not has_solution:

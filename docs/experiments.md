@@ -112,3 +112,22 @@ Canonical log — MASTER_CONTEXT.md indexes here.
 - **Pick for the video:** add a family of 6 with 1 elder. It moved 5 guests every time here and 7
   in the moto run, which tells the story best. Rehearse it once on the live site, and quote
   only the live number.
+
+## EXP-8: Re-plans cut short on Lambda, and a greedy starting plan (18 Dec)
+
+- **Live, before the fix** (`305e4c7` deployed; late family of 6 with 1 elder; 10 API runs + 3 browser runs):
+  4 of 10 API re-plans hit the 10 s cap (`best_found`) and moved 11, 18, 17 and 18 guests; the other 6 were
+  `optimal` with 4 to 10. One browser run moved 24. So "only a few move" held for about 6 takes in 10.
+- **Cause:** the solve was hinted with the published seats only, so the hint left the late family unseated
+  (600,000 penalty). Seating it needs a chain of moves when spare seats are spread thinly (at most 2 at any
+  table in one real first plan), and a search cut short kept whatever reshuffle it had found.
+- **Reproduced locally** (4 real published plans of the site sample, 1 core, 0.5 to 2 s limits, 24 runs):
+  the late family stayed unseated in 14, and other runs moved 35, 49, 340 and 348 guests.
+- **Fix:** `backend/seating/repair.py` builds a starting plan in plain code: keep everyone who still fits,
+  seat the changes at the table that moves the fewest guests, with chains of up to two moves. It obeys
+  every hard rule and takes at most 21 ms on the sample. The solver hints every variable from it, pair
+  terms included, so CP-SAT starts from it and only returns something better.
+- **After, same 24 runs:** late family seated in 24 of 24, 4 to 13 guests moved. At the real 10 s limit on
+  1 core: 12 of 12 `optimal` in 3 to 6 s, 7 or 8 moved. Tests: `backend/seating/tests/test_repair.py`
+  (its regression test fails on the old solver).
+- **Not yet measured on Lambda:** needs `sam build --use-container && sam deploy`, then the live loop again.

@@ -62,7 +62,7 @@ Nothing is trained: this is a constraint solver. It assigns families, not indivi
 2. Split families bigger than a table; rate each table warm, OK or draughty.
 3. One yes/no variable per family per table (about 5,000), plus "unseated" per family.
 4. Add hard rules, then penalties.
-5. If a plan has been published, add the moving penalty and use that plan as the starting hint.
+5. If a plan has been published, add the moving penalty and start from a complete plan: the published seats, with the changes seated greedily at the fewest guests moved (`repair.py`, EXP-8).
 6. Search for the lowest total penalty, capped at 10 s.
 7. Return seats, unseated, compromises, moves. Publishing makes it the new baseline.
 
