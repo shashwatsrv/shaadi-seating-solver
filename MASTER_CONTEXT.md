@@ -11,7 +11,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 
 ## RIGHT NOW (update every session)
 
-- **As of:** Fri 18 Dec 2026, ~18:00 IST (build day 2; feature freeze Sat 19 Dec 22:00 IST; deadline Sun 20 Dec midnight IST)
+- **As of:** Fri 18 Dec 2026, ~20:50 IST (build day 2; feature freeze Sat 19 Dec 22:00 IST; deadline Sun 20 Dec midnight IST)
 - **Repo:** one repo only, `github.com/shashwatsrv/shaadi-seating-solver` (public, MIT).
   The old `-team` planning repo's history was merged into `main` with the SAM branch.
   Everyone works on `main`; run `pre-commit install` once per clone (gitleaks).
@@ -46,6 +46,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
     (it read `moves` instead of `moved`); fixed in `fae5a30`. The real count for that run is
     unknown: re-run `python tools/demo.py <ApiUrl>` for the live number. Locally the same late
     family moves 5 to 7 guests, and no table has room for 6 (docs/experiments.md EXP-7).
+- **Re-plan fix live** (18 Dec ~20:45, `674476a`, solver redeployed by Shashwat): re-plans start from a greedy plan that seats the changes (`backend/seating/repair.py`, EXP-8). Live: 11 of 11 re-plans `optimal` in 3 to 7 s, 4 to 9 guests moved (before: 4 of 10 hit the 10 s cap and moved 11 to 18). Website check: "7 of 411 guests move", `Optimal re-plan`.
 - **Frontend redeployed 18 Dec ~17:45 IST** (Shashwat; Amplify app `shaadi-seating-solver`, branch `staging`, job 2, built from `e86671b`): tasks 9, 10, 12, 13, 14, 15 are live. Full demo story checked on the live site in a browser: sample wedding seated 405 of 405 in 14.9 s, Publish, then late family of 6 with 1 elder re-planned `optimal` in 8.1 s, "5 of 405 guests move" (2 families), no console errors. Two live `tools/demo.py` runs: 9 of 411 moved (`best_found`) and 8 of 411 (`optimal`). For the video say "5 to 9 of about 400", or the number on screen.
 - **Frontend UI redesign + tasks 9, 10, 12, 13, 14, 15** (18 Dec, Harsh; **deployed**, see above):
   all three screens restyled in the Haldi/Marigold/Mehndi design (`Rozha One` + `Mukta`, plain CSS,
@@ -77,6 +78,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 - **To deploy the backend (changed by task 6):** with Docker Desktop running, `git pull`,
   `cd infra`, `sam build --use-container`, then `sam deploy`. A `sam deploy` without the
   build no longer works.
+- **Old clones:** local clones made before the 17 Dec squash refuse `git pull` ("unrelated histories"). Clone afresh; do not merge.
 - **Next action:** rough backup video (task 16) before sleeping; bug fixes on the live site (task 17); README/writeup (task 18).
   Redeploying the frontend: build with `VITE_API_URL`, zip `dist/` contents, then `aws amplify create-deployment` →
   `curl.exe -T site.zip "<zipUploadUrl>"` → `aws amplify start-deployment` (app `shaadi-seating-solver`, branch `staging`; get the app ID with `aws amplify list-apps`).
@@ -126,3 +128,4 @@ build-plan), Q-8 (adjacency — build-plan), Q-9 (Vite — build-plan).
 | 2.3 | 18 Dec | Task 21 (`tools/demo.py`) added and verified live (120 families / 405 guests solved in 14.0s, late family of 6 re-planned in 6.2s with 0 moves); next action updated to Amplify redeploy + task 16 backup video + task 18 writeup |
 | 2.4 | 18 Dec | Corrected task 21: the "0 moves" was a `demo.py` counting bug (fixed `fae5a30`); demo scenario chosen in EXP-7 (late family of 6 with 1 elder moves 5 to 7 guests locally) |
 | 2.5 | 18 Dec | Frontend redeployed (tasks 9–15 live); full demo story checked live (5 of 405 moved, optimal); live demo.py 9 and 8 of 411; next action now task 16 backup video |
+| 2.6 | 18 Dec | Re-plan fix (`repair.py`, EXP-8) deployed: live re-plans 11 of 11 optimal, 4 to 9 moved; note on pre-squash clones |

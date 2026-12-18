@@ -130,4 +130,6 @@ Canonical log — MASTER_CONTEXT.md indexes here.
 - **After, same 24 runs:** late family seated in 24 of 24, 4 to 13 guests moved. At the real 10 s limit on
   1 core: 12 of 12 `optimal` in 3 to 6 s, 7 or 8 moved. Tests: `backend/seating/tests/test_repair.py`
   (its regression test fails on the old solver).
-- **Not yet measured on Lambda:** needs `sam build --use-container && sam deploy`, then the live loop again.
+- **Live on Lambda after deploying `674476a`** (18 Dec ~20:45, same 10-run loop plus one warm-up): 11 of 11
+  re-plans `optimal` in 3.2 to 6.8 s, 4 to 9 guests moved, none unseated. Before: 6 of 10 `optimal`, 4 hit the
+  cap with 11 to 18 moved. On the live site: "7 of 411 guests move", `Optimal re-plan`, 6.6 s.
