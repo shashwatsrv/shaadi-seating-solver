@@ -55,7 +55,7 @@ If 13 is not working by 18:00, drop 14 and 15 and all help with 13.
 | # | Task | Needs | Done when | Who |
 |---|---|---|---|---|
 | 17 | Bug fixes only | 13 | Full story run three times without a fault | |
-| 18 | README and writeup: problem, build, where AWS fits, AI tools used | 13 | Read once by someone who did not write it | |
+| 18 | README and writeup: problem, build, where AWS fits, AI tools used | 13 | Read once by someone who did not write it | Shashwat + Claude Code (drafted 18 Dec; needs a read by someone else, and the AI-tools gaps filled) |
 | 19 | Final video, under 3 min, AWS on screen | 17 | On YouTube by 16:00 | |
 | 20 | Submit | 18, 19 | Submitted by 20:00 (the form closes at midnight) | |
 | 21 | `demo.py` end-to-end script against the live API: load sample → solve → add late family → solve → publish. Doubles as e2e test, backup demo, and throttle check | root/tools | 13 | One command reproduces the whole demo story | Shivang (done; move count fixed `fae5a30`) |
