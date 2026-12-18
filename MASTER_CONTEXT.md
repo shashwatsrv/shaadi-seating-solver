@@ -11,7 +11,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 
 ## RIGHT NOW (update every session)
 
-- **As of:** Fri 18 Dec 2026, ~16:45 IST (build day 2; feature freeze Sat 19 Dec 22:00 IST; deadline Sun 20 Dec midnight IST)
+- **As of:** Fri 18 Dec 2026, ~18:00 IST (build day 2; feature freeze Sat 19 Dec 22:00 IST; deadline Sun 20 Dec midnight IST)
 - **Repo:** one repo only, `github.com/shashwatsrv/shaadi-seating-solver` (public, MIT).
   The old `-team` planning repo's history was merged into `main` with the SAM branch.
   Everyone works on `main`; run `pre-commit install` once per clone (gitleaks).
@@ -46,7 +46,8 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
     (it read `moves` instead of `moved`); fixed in `fae5a30`. The real count for that run is
     unknown: re-run `python tools/demo.py <ApiUrl>` for the live number. Locally the same late
     family moves 5 to 7 guests, and no table has room for 6 (docs/experiments.md EXP-7).
-- **Frontend UI redesign + tasks 9, 10, 12, 13, 14, 15 built in code, not deployed** (18 Dec, Harsh):
+- **Frontend redeployed 18 Dec ~17:45 IST** (Shashwat; Amplify app `shaadi-seating-solver`, branch `staging`, job 2, built from `e86671b`): tasks 9, 10, 12, 13, 14, 15 are live. Full demo story checked on the live site in a browser: sample wedding seated 405 of 405 in 14.9 s, Publish, then late family of 6 with 1 elder re-planned `optimal` in 8.1 s, "5 of 405 guests move" (2 families), no console errors. Two live `tools/demo.py` runs: 9 of 411 moved (`best_found`) and 8 of 411 (`optimal`). For the video say "5 to 9 of about 400", or the number on screen.
+- **Frontend UI redesign + tasks 9, 10, 12, 13, 14, 15** (18 Dec, Harsh; **deployed**, see above):
   all three screens restyled in the Haldi/Marigold/Mehndi design (`Rozha One` + `Mukta`, plain CSS,
   no UI library) with a Toran garland header and mobile-responsive layout:
   - Step 1 (`GuestsScreen`): sample wedding + CSV upload/drag-drop, guest filter, row errors, pinned badges.
@@ -59,12 +60,12 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
     hero `N of M guests move` metric, clickable old → new diff list with rani-pink moved-table highlights,
     and `Keep the old plan` / `Publish new plan` controls (tasks 12, 13, 15).
   - `npm run lint` (`oxlint`: 0 warnings/errors), `npm run build` (`tsc -b && vite build`), and React SSR
-    verification on `sample-wedding.csv` + `sample-floor.json` all pass; NOT yet checked against the live API —
-    needs a frontend redeploy to Amplify (build with `VITE_API_URL`, zip `dist/` with forward-slash paths).
+    verification on `sample-wedding.csv` + `sample-floor.json` all pass; checked on the live site 18 Dec (see above).
 - **Open gaps:**
   - DONE: frontend `types.ts` + `api.ts` follow the API; `frontend/public/sample-floor.json`
     added. Wired to "Seat everyone →" (`d8104d2`).
-  - DONE (code, undeployed): tasks 9, 10, 12, 13, 14, 15 frontend — see above.
+  - DONE (deployed 18 Dec, checked live): tasks 9, 10, 12, 13, 14, 15 frontend — see above.
+  - Small UX fix: the late-change hero says "5 of 405 guests move" (baseline count) while the header says "411 of 411 seated"; consider "5 of 411".
   - DONE: task 21 (`tools/demo.py`) — verified live 18 Dec; move count fixed in `fae5a30`, re-run live once.
   - Task 3 is Harsh's (claimed `66b76c9`): DONE, works on the
     live site. Branch `harsh/seat-button` is a separate scaffold: do not merge, delete.
@@ -76,9 +77,9 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 - **To deploy the backend (changed by task 6):** with Docker Desktop running, `git pull`,
   `cd infra`, `sam build --use-container`, then `sam deploy`. A `sam deploy` without the
   build no longer works.
-- **Next action:** redeploy frontend to Amplify (with `VITE_API_URL`) and test the full live demo
-  story end-to-end (Guests → Solve → Floor plan/pins/explanations → Publish → Late change → Moves diff);
-  then rough backup video (task 16) and README/writeup (task 18).
+- **Next action:** rough backup video (task 16) before sleeping; bug fixes on the live site (task 17); README/writeup (task 18).
+  Redeploying the frontend: build with `VITE_API_URL`, zip `dist/` contents, then `aws amplify create-deployment` →
+  `curl.exe -T site.zip "<zipUploadUrl>"` → `aws amplify start-deployment` (app `shaadi-seating-solver`, branch `staging`; get the app ID with `aws amplify list-apps`).
 - **Blockers:** spec gaps (Q-11). Account verification did not block Amplify (R-13).
 
 ---
@@ -124,3 +125,4 @@ build-plan), Q-8 (adjacency — build-plan), Q-9 (Vite — build-plan).
 | 2.2 | 18 Dec | Frontend marigold UI redesign (Layout A) + tasks 10, 12, 13, 14, 15 built in code (undeployed); next action updated to Amplify redeploy + live e2e test |
 | 2.3 | 18 Dec | Task 21 (`tools/demo.py`) added and verified live (120 families / 405 guests solved in 14.0s, late family of 6 re-planned in 6.2s with 0 moves); next action updated to Amplify redeploy + task 16 backup video + task 18 writeup |
 | 2.4 | 18 Dec | Corrected task 21: the "0 moves" was a `demo.py` counting bug (fixed `fae5a30`); demo scenario chosen in EXP-7 (late family of 6 with 1 elder moves 5 to 7 guests locally) |
+| 2.5 | 18 Dec | Frontend redeployed (tasks 9–15 live); full demo story checked live (5 of 405 moved, optimal); live demo.py 9 and 8 of 411; next action now task 16 backup video |
