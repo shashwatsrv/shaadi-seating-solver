@@ -5,8 +5,7 @@ Canonical log — MASTER_CONTEXT.md indexes here.
 
 ## EXP-1: CP-SAT feasibility test (planning, before the build)
 
-- **Setup:** synthetic data, throwaway planning code (not in this repo),
-  2 cores. Exact family/table counts and random seed: **not recorded — experiment is
+- **Setup:** synthetic data, 2 cores. Exact family/table counts and random seed: **not recorded — experiment is
   not reproducible as-run.** Treat numbers as directional only.
 - **Hypothesis:** CP-SAT can produce fast, minimal-disruption re-plans.
 
