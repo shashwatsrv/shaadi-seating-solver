@@ -11,6 +11,7 @@ interface Props {
   seatedCount: number
   totalCount: number
   isPublished: boolean
+  isCached?: boolean
   publishing: boolean
   hasMoved: boolean
   onPublish: () => void
@@ -26,6 +27,7 @@ export default function Header({
   seatedCount,
   totalCount,
   isPublished,
+  isCached,
   publishing,
   hasMoved,
   onPublish,
@@ -161,6 +163,11 @@ export default function Header({
               </svg>
               {plan.status === 'optimal' ? 'Optimal plan' : 'Best plan found'}
             </span>
+            {isCached && (
+              <span className="status-pill status-pill--cached" title="Served instantly from DynamoDB solve cache">
+                Cached
+              </span>
+            )}
             {isPublished ? (
               <span className="status-pill status-pill--published">
                 <svg

@@ -1,8 +1,11 @@
 import { useMemo, useRef, useState } from 'react'
 import { summarize, type ParsedCsv } from '../lib/csv'
+import { SAMPLE_DATASETS, type SampleDataset } from '../lib/datasets'
+import { summarizeFloor } from '../lib/floorEditor'
 import { ELDER_ICON_PATH, SEARCH_ICON_PATH, WHEELCHAIR_ICON_PATH } from '../lib/marigold'
-import type { Family } from '../types'
+import type { Family, FloorPlan } from '../types'
 import FamilyTable from './FamilyTable'
+import FloorPlanEditor from './FloorPlanEditor'
 import MehndiFrame from './MehndiFrame'
 
 interface Props {
@@ -10,8 +13,14 @@ interface Props {
   parseResult: ParsedCsv | null
   sourceLabel: string | null
   loading: boolean
+  floor: FloorPlan | null
+  defaultFloor: FloorPlan | null
+  isCustomFloor: boolean
   onCsvText: (text: string, sourceName: string) => void
   onSample: () => void
+  onLoadDataset: (dataset: SampleDataset) => void
+  onFloorChange: (next: FloorPlan) => void
+  onResetFloor: () => void
 }
 
 export default function GuestsScreen({
@@ -19,12 +28,19 @@ export default function GuestsScreen({
   parseResult,
   sourceLabel,
   loading,
+  floor,
+  defaultFloor,
+  isCustomFloor,
   onCsvText,
   onSample,
+  onLoadDataset,
+  onFloorChange,
+  onResetFloor,
 }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
   const [filter, setFilter] = useState('')
+  const [hallEditorOpen, setHallEditorOpen] = useState(false)
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return
@@ -32,6 +48,7 @@ export default function GuestsScreen({
   }
 
   const stats = useMemo(() => summarize(families), [families])
+  const floorSummary = useMemo(() => (floor ? summarizeFloor(floor) : null), [floor])
   const filteredFamilies = useMemo(() => {
     const q = filter.trim().toLowerCase()
     if (!q) return families
@@ -52,7 +69,8 @@ export default function GuestsScreen({
         <div>
           <h1 className="display-h1">Who is coming?</h1>
           <p className="guests-subtitle">
-            Upload your guest list CSV or try the 400-guest winter shaadi sample to seat everyone in seconds.
+            Upload your guest list CSV or try a ready-made wedding dataset, customise your hall layout, and seat
+            everyone in seconds.
           </p>
         </div>
 
@@ -92,6 +110,73 @@ export default function GuestsScreen({
         Drop a CSV file here — columns: <code>family, size, elders, wheelchairs, sit_with, keep_apart</code> (separate
         multiple names with <code>;</code>)
       </div>
+
+      <section className="presets-bar" aria-label="Test datasets">
+        <span className="presets-bar__label">Test datasets:</span>
+        <div className="presets-bar__pills">
+          {SAMPLE_DATASETS.map((ds) => {
+            const active = sourceLabel === ds.filename
+            return (
+              <button
+                key={ds.id}
+                type="button"
+                className={`preset-pill ${active ? 'preset-pill--active' : ''}`}
+                disabled={loading}
+                aria-pressed={active}
+                title={ds.meta}
+                onClick={() => onLoadDataset(ds)}
+              >
+                <span>{ds.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      {floor && floorSummary && (
+        <section className="hall-setup-card" aria-label="Hall floor plan setup">
+          <div className="hall-setup-head">
+            <div className="hall-setup-meta">
+              <h2 className="section-heading">
+                Hall floor plan
+                {isCustomFloor && <span className="custom-badge">Custom</span>}
+              </h2>
+              <p className="hall-setup-stats muted">
+                {floorSummary.tables} tables · {floorSummary.seats} seats · {floorSummary.wheelchairSpots} wheelchair
+                spots · {floorSummary.warm} warm / {floorSummary.ok} OK / {floorSummary.draughty} draughty
+              </p>
+            </div>
+            <div className="hall-setup-actions">
+              {isCustomFloor && (
+                <button type="button" className="btn btn--sm" onClick={onResetFloor}>
+                  Reset to sample hall
+                </button>
+              )}
+              <button
+                type="button"
+                className={`btn btn--sm ${hallEditorOpen ? 'btn--maroon' : 'btn--outline-maroon'}`}
+                aria-expanded={hallEditorOpen}
+                onClick={() => setHallEditorOpen((prev) => !prev)}
+              >
+                {hallEditorOpen ? 'Hide hall editor' : 'Customise hall (drag & drop)'}
+              </button>
+            </div>
+          </div>
+
+          {hallEditorOpen && (
+            <div className="hall-setup-body">
+              <FloorPlanEditor
+                floor={floor}
+                defaultFloor={defaultFloor}
+                guestCount={stats.guests}
+                wheelchairCount={stats.wheelchairs}
+                onChange={onFloorChange}
+                onResetToSample={onResetFloor}
+              />
+            </div>
+          )}
+        </section>
+      )}
 
       {fileError && (
         <div className="banner banner--error" role="alert">

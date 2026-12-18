@@ -79,7 +79,10 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
   `cd infra`, `sam build --use-container`, then `sam deploy`. A `sam deploy` without the
   build no longer works.
 - **Old clones:** local clones made before the history squash refuse `git pull` ("unrelated histories"). Clone afresh; do not merge.
-- **Next action:** rough backup video (task 16) before sleeping; bug fixes on the live site (task 17); README/writeup (task 18).
+- **Custom drag-and-drop floor plan editor + DynamoDB solve cache** (Harsh + Antigravity, **done in code, pending backend `sam deploy`, `tools/warm_cache.py`, and Amplify frontend redeploy**):
+  - Backend: deterministic SHA-256 solve cache in DynamoDB (`backend/api/cache.py`, `backend/api/app.py`, `backend/solver_lambda/handler.py`, `Dockerfile`) preserving the 7-key `plan` contract and full Publish/Late-change support, `use_cache: false` bypass, `tools/warm_cache.py`, `tools/demo.py --fresh`. All 58 backend tests green (`python -m pytest backend -q`).
+  - Frontend: interactive drag-and-drop hall editor (`FloorPlanEditor.tsx`, `lib/floorEditor.ts`) on Guests and Seating Plan (drag/swap tables, drag heaters/doors with live warmth colours, edit seats/wheelchairs, resize grid, presets, tap-to-move), 1-click test dataset picker (`public/test-data/*.csv`, `lib/datasets.ts`), and `Cached` pill + "Re-solve live on AWS" button. `oxlint`, `tsc -b && vite build`, and SSR verification pass.
+- **Next action:** redeploy backend (`cd infra`, `sam build --use-container`, `sam deploy`), run `python tools/warm_cache.py <ApiUrl>`, and redeploy frontend on Amplify; rough backup video (task 16); README/writeup review (task 18).
   Redeploying the frontend: build with `VITE_API_URL`, zip `dist/` contents, then `aws amplify create-deployment` →
   `curl.exe -T site.zip "<zipUploadUrl>"` → `aws amplify start-deployment` (app `shaadi-seating-solver`, branch `staging`; get the app ID with `aws amplify list-apps`).
 - **Blockers:** spec gaps (Q-11). Account verification did not block Amplify (R-13).
@@ -129,3 +132,4 @@ build-plan), Q-8 (adjacency — build-plan), Q-9 (Vite — build-plan).
 | 2.4 | Corrected task 21: the "0 moves" was a `demo.py` counting bug (fixed `fae5a30`); demo scenario chosen in EXP-7 (late family of 6 with 1 elder moves 5 to 7 guests locally) |
 | 2.5 | Frontend redeployed (tasks 9–15 live); full demo story checked live (5 of 405 moved, optimal); live demo.py 9 and 8 of 411; next action now task 16 backup video |
 | 2.6 | Re-plan fix (`repair.py`, EXP-8) deployed: live re-plans 11 of 11 optimal, 4 to 9 moved; note on pre-squash clones |
+| 2.7 | Custom drag-and-drop floor plan editor, 1-click test dataset picker, and DynamoDB solve cache (`cache.py`, `warm_cache.py`, 58 backend tests green) added in code; pending AWS/Amplify redeploy and cache warm |

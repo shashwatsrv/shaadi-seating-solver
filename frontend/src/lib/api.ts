@@ -52,13 +52,21 @@ export function saveEvent(
   return request('PUT', `/events/${eventId}`, { families, floor })
 }
 
-export function startSolve(eventId: string, moveWeight?: number): Promise<{ run: string }> {
-  return request('POST', `/events/${eventId}/solve`, moveWeight !== undefined ? { move_weight: moveWeight } : {})
+export function startSolve(
+  eventId: string,
+  moveWeight?: number,
+  useCache?: boolean,
+): Promise<{ run: string; cached?: boolean }> {
+  const payload: { move_weight?: number; use_cache?: boolean } = {}
+  if (moveWeight !== undefined) payload.move_weight = moveWeight
+  if (useCache !== undefined) payload.use_cache = useCache
+  return request('POST', `/events/${eventId}/solve`, payload)
 }
 
 export interface RunStatus {
   status: 'running' | 'done' | 'failed'
   plan?: Plan
+  cached?: boolean
   error?: string
 }
 

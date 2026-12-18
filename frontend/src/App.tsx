@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import FloorPlanScreen from './components/FloorPlanScreen'
 import GuestsScreen from './components/GuestsScreen'
 import Header, { type ScreenStep } from './components/Header'
@@ -6,6 +6,8 @@ import LateChangeScreen, { type LateChangeRecord } from './components/LateChange
 import PlaceholderScreen from './components/PlaceholderScreen'
 import { publishRun } from './lib/api'
 import { parseFamiliesCsv, type ParsedCsv } from './lib/csv'
+import { SAMPLE_DATASETS, type SampleDataset } from './lib/datasets'
+import { floorsEqual } from './lib/floorEditor'
 import { partInfo, seatedGuests, totalGuests } from './lib/parts'
 import { describeSolveError, seatEveryone, type SolveErrorInfo } from './lib/solve'
 import type { Family, FloorPlan, Plan } from './types'
@@ -25,20 +27,40 @@ export default function App() {
 
   const [eventId, setEventId] = useState<string | undefined>()
   const [runId, setRunId] = useState<string | undefined>()
+  const [defaultFloor, setDefaultFloor] = useState<FloorPlan | null>(null)
   const [floor, setFloor] = useState<FloorPlan | null>(null)
   const [plan, setPlan] = useState<Plan | null>(null)
+  const [lastRunCached, setLastRunCached] = useState(false)
 
   const [publishedRun, setPublishedRun] = useState<string | null>(null)
   const [publishedPlan, setPublishedPlan] = useState<Plan | null>(null)
   const [publishedFamilies, setPublishedFamilies] = useState<Family[] | null>(null)
 
   const [pinsDirty, setPinsDirty] = useState(false)
+  const [floorDirty, setFloorDirty] = useState(false)
   const [seating, setSeating] = useState(false)
   const [solveError, setSolveError] = useState<SolveErrorInfo | null>(null)
   const [publishing, setPublishing] = useState(false)
   const [publishError, setPublishError] = useState<string | null>(null)
   const [hasReplanDiff, setHasReplanDiff] = useState(false)
   const [appliedChanges, setAppliedChanges] = useState<LateChangeRecord[]>([])
+
+  // Preload the sample hall so planners can customise it via drag-and-drop even before solving.
+  useEffect(() => {
+    let active = true
+    loadSampleFloor()
+      .then((hall) => {
+        if (!active) return
+        setDefaultFloor(hall)
+        setFloor((prev) => prev ?? hall)
+      })
+      .catch(() => {
+        // Fallback: runSolve will retry loading /sample-floor.json if needed.
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const applyCsv = (text: string, sourceName: string) => {
     const result = parseFamiliesCsv(text)
@@ -48,10 +70,12 @@ export default function App() {
     setEventId(undefined)
     setRunId(undefined)
     setPlan(null)
+    setLastRunCached(false)
     setPublishedRun(null)
     setPublishedPlan(null)
     setPublishedFamilies(null)
     setPinsDirty(false)
+    setFloorDirty(false)
     setHasReplanDiff(false)
     setAppliedChanges([])
     setSolveError(null)
@@ -59,17 +83,17 @@ export default function App() {
     if (result.families.length > 0) setStep(1)
   }
 
-  const loadSample = async () => {
+  const loadDataset = async (dataset: SampleDataset) => {
     setLoadingSample(true)
     try {
-      const res = await fetch('/sample-wedding.csv')
+      const res = await fetch(dataset.url)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      applyCsv(await res.text(), 'sample-wedding.csv')
+      applyCsv(await res.text(), dataset.filename)
     } catch {
       setParseResult({
         families: [],
         errors: [],
-        fileError: 'Could not load the sample wedding. Try uploading a CSV instead.',
+        fileError: `Could not load ${dataset.label}. Try uploading a CSV instead.`,
       })
       setFamilies([])
     } finally {
@@ -77,22 +101,43 @@ export default function App() {
     }
   }
 
+  const loadSample = () => loadDataset(SAMPLE_DATASETS[0])
+
+  const handleFloorChange = (nextFloor: FloorPlan) => {
+    setFloor(nextFloor)
+    // Clear any family pins referencing tables that were removed in the editor.
+    const validIds = new Set(nextFloor.tables.map((t) => t.id))
+    setFamilies((prev) =>
+      prev.some((f) => f.pinned_table && !validIds.has(f.pinned_table))
+        ? prev.map((f) => (f.pinned_table && !validIds.has(f.pinned_table) ? { ...f, pinned_table: undefined } : f))
+        : prev,
+    )
+    if (plan) setFloorDirty(true)
+  }
+
+  const handleResetFloor = () => {
+    if (!defaultFloor) return
+    handleFloorChange(defaultFloor)
+  }
+
   const runSolve = async (
     targetFamilies: Family[],
-    opts?: { moveWeight?: number; targetStep?: ScreenStep; lateChanges?: LateChangeRecord[] },
+    opts?: { moveWeight?: number; targetStep?: ScreenStep; lateChanges?: LateChangeRecord[]; useCache?: boolean },
   ) => {
     setSeating(true)
     setSolveError(null)
     setPublishError(null)
     try {
       const hall = floor ?? (await loadSampleFloor())
-      const result = await seatEveryone(targetFamilies, hall, eventId, opts?.moveWeight)
+      const result = await seatEveryone(targetFamilies, hall, eventId, opts?.moveWeight, opts?.useCache)
       setEventId(result.eventId)
       setRunId(result.run)
       setFloor(hall)
       setFamilies(targetFamilies)
       setPlan(result.plan)
+      setLastRunCached(result.cached)
       setPinsDirty(false)
+      setFloorDirty(false)
       if (opts?.lateChanges) {
         setHasReplanDiff(true)
         setAppliedChanges(opts.lateChanges)
@@ -142,9 +187,11 @@ export default function App() {
     setPlan(publishedPlan)
     setFamilies(publishedFamilies)
     setRunId(publishedRun)
+    setLastRunCached(false)
     setHasReplanDiff(false)
     setAppliedChanges([])
     setPinsDirty(false)
+    setFloorDirty(false)
     setSolveError(null)
     setPublishError(null)
   }
@@ -159,6 +206,7 @@ export default function App() {
   }, [plan, floor, families])
 
   const isCurrentPublished = Boolean(runId && publishedRun && runId === publishedRun)
+  const isCustomFloor = Boolean(floor && defaultFloor && !floorsEqual(floor, defaultFloor))
 
   return (
     <div className="app-shell">
@@ -173,6 +221,7 @@ export default function App() {
         seatedCount={headerCounts.seated}
         totalCount={headerCounts.total}
         isPublished={isCurrentPublished}
+        isCached={lastRunCached}
         publishing={publishing}
         hasMoved={hasReplanDiff && (plan?.moved.length ?? 0) > 0}
         onPublish={() => void handlePublish()}
@@ -198,8 +247,14 @@ export default function App() {
             parseResult={parseResult}
             sourceLabel={sourceLabel}
             loading={loadingSample || seating}
+            floor={floor}
+            defaultFloor={defaultFloor}
+            isCustomFloor={isCustomFloor}
             onCsvText={applyCsv}
             onSample={() => void loadSample()}
+            onLoadDataset={(ds) => void loadDataset(ds)}
+            onFloorChange={handleFloorChange}
+            onResetFloor={handleResetFloor}
           />
 
           {families.length > 0 && (
@@ -234,7 +289,7 @@ export default function App() {
                 {seating ? 'Seating everyone…' : 'Seat everyone →'}
               </button>
               {seating && (
-                <p className="footer-cta__hint">About 10 seconds, a little longer the first time.</p>
+                <p className="footer-cta__hint">Instant if cached in DynamoDB, otherwise about 10 seconds.</p>
               )}
             </div>
           )}
@@ -247,11 +302,18 @@ export default function App() {
             plan={plan}
             families={families}
             floor={floor}
+            defaultFloor={defaultFloor}
             pinsDirty={pinsDirty}
+            floorDirty={floorDirty}
+            isCached={lastRunCached}
             solving={seating}
             solveError={solveError}
             onTogglePin={handleTogglePin}
             onResolveWithPins={() => void runSolve(families)}
+            onFloorChange={handleFloorChange}
+            onResetFloor={handleResetFloor}
+            onResolveFloor={() => void runSolve(families)}
+            onSolveFresh={() => void runSolve(families, { useCache: false })}
           />
         ) : (
           <PlaceholderScreen

@@ -13,6 +13,7 @@ export interface SolveResult {
   eventId: string
   run: string
   plan: Plan
+  cached: boolean
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -32,6 +33,7 @@ export async function seatEveryone(
   floor: FloorPlan,
   eventId?: string,
   moveWeight?: number,
+  useCache?: boolean,
 ): Promise<SolveResult> {
   if (!import.meta.env.VITE_API_URL) {
     throw new Error('VITE_API_URL is not set, so there is no server to send the plan to.')
@@ -46,18 +48,24 @@ export async function seatEveryone(
     id = (await createEvent()).event_id
     await saveEvent(id, families, floor)
   }
-  const { run } = await startSolve(id, moveWeight)
+  const started = await startSolve(id, moveWeight, useCache)
+  const { run } = started
 
   const giveUpAt = Date.now() + GIVE_UP_MS
+  let firstPoll = true
   while (Date.now() < giveUpAt) {
-    await sleep(POLL_MS)
+    // Cached runs are already marked "done" in DynamoDB; fetch immediately without waiting 1.5 s.
+    if (!firstPoll || !started.cached) {
+      await sleep(POLL_MS)
+    }
+    firstPoll = false
     const result = await getRun(id, run)
     if (result.status === 'done' && result.plan) {
       // An out-of-date API (or solver) can send another shape; fail loudly, not with a blank page.
       if (!looksLikePlan(result.plan)) {
         throw new Error('The server sent the plan in a shape this page cannot read. The API may need redeploying.')
       }
-      return { eventId: id, run, plan: result.plan }
+      return { eventId: id, run, plan: result.plan, cached: Boolean(result.cached || started.cached) }
     }
     if (result.status === 'failed') {
       throw new Error(result.error ?? 'Something went wrong while working out the plan. Please try again.')

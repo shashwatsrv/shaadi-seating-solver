@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react'
+import { summarize } from '../lib/csv'
 import { resolveCompromiseTarget } from '../lib/explain'
 import {
   BANG_ICON_PATH,
@@ -9,6 +10,7 @@ import {
 import { partInfo, tableOccupancy } from '../lib/parts'
 import type { SolveErrorInfo } from '../lib/solve'
 import type { Family, FloorPlan, Plan } from '../types'
+import FloorPlanEditor from './FloorPlanEditor'
 import FloorPlanGrid from './FloorPlanGrid'
 import TablePanel from './TablePanel'
 
@@ -16,25 +18,42 @@ interface Props {
   plan: Plan
   families: Family[]
   floor: FloorPlan
+  defaultFloor: FloorPlan | null
   pinsDirty: boolean
+  floorDirty: boolean
+  isCached: boolean
   solving: boolean
   solveError: SolveErrorInfo | null
   onTogglePin: (familyOrigName: string, tableId: string) => void
   onResolveWithPins: () => void
+  onFloorChange: (next: FloorPlan) => void
+  onResetFloor: () => void
+  onResolveFloor: () => void
+  onSolveFresh: () => void
 }
 
 export default function FloorPlanScreen({
   plan,
   families,
   floor,
+  defaultFloor,
   pinsDirty,
+  floorDirty,
+  isCached,
   solving,
   solveError,
   onTogglePin,
   onResolveWithPins,
+  onFloorChange,
+  onResetFloor,
+  onResolveFloor,
+  onSolveFresh,
 }: Props) {
   const searchId = useId()
   const hintId = useId()
+  const [editingHall, setEditingHall] = useState(false)
+
+  const guestStats = useMemo(() => summarize(families), [families])
 
   const derived = useMemo(() => {
     const parts = partInfo(families, floor)
@@ -128,70 +147,146 @@ export default function FloorPlanScreen({
         ? `and ${matches.length - 3} more. Keep typing.`
         : ''
 
+  if (editingHall) {
+    return (
+      <main className="editor-screen-main">
+        <div className="pins-bar" role="region" aria-label="Hall editor actions">
+          <span>
+            <strong>Editing hall floor plan.</strong> Drag tables, heaters, or doors — warmth updates live.
+          </span>
+          <div className="hall-setup-actions">
+            {floorDirty && (
+              <button
+                type="button"
+                className="btn btn--maroon btn--sm"
+                disabled={solving}
+                onClick={() => {
+                  setEditingHall(false)
+                  onResolveFloor()
+                }}
+              >
+                {solving ? 'Re-solving (~10s)…' : 'Apply & Re-solve'}
+              </button>
+            )}
+            <button type="button" className="btn btn--sm" onClick={() => setEditingHall(false)}>
+              Back to seating plan
+            </button>
+          </div>
+        </div>
+
+        {solveError && (
+          <div className="banner banner--error banner-row" role="alert">
+            <span>
+              <strong>Could not re-solve:</strong> {solveError.message}
+            </span>
+            <button type="button" className="btn btn--outline-maroon btn--sm" onClick={onResolveFloor}>
+              Retry
+            </button>
+          </div>
+        )}
+
+        <FloorPlanEditor
+          floor={floor}
+          defaultFloor={defaultFloor}
+          guestCount={guestStats.guests}
+          wheelchairCount={guestStats.wheelchairs}
+          onChange={onFloorChange}
+          onResetToSample={onResetFloor}
+        />
+      </main>
+    )
+  }
+
   return (
     <main className="plan-main">
       <section aria-label="Hall" className="hall-column">
-        <div role="search" className="find-bar">
-          <label htmlFor={searchId} className="find-label">
-            Find a family
-          </label>
-          <div className="search-box">
-            <span className="search-box__icon">
-              <svg
-                aria-hidden="true"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d={SEARCH_ICON_PATH} />
-              </svg>
-            </span>
-            <input
-              id={searchId}
-              type="search"
-              className="search-input"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && matches.length > 0) {
-                  pickTableAndFamily(matches[0].tableId, matches[0].partName)
-                }
-                if (e.key === 'Escape') setQuery('')
-              }}
-              placeholder="Type a surname"
-              autoComplete="off"
-              aria-describedby={hintId}
-            />
+        <div className="hall-top-row">
+          <div role="search" className="find-bar">
+            <label htmlFor={searchId} className="find-label">
+              Find a family
+            </label>
+            <div className="search-box">
+              <span className="search-box__icon">
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d={SEARCH_ICON_PATH} />
+                </svg>
+              </span>
+              <input
+                id={searchId}
+                type="search"
+                className="search-input"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && matches.length > 0) {
+                    pickTableAndFamily(matches[0].tableId, matches[0].partName)
+                  }
+                  if (e.key === 'Escape') setQuery('')
+                }}
+                placeholder="Type a surname"
+                autoComplete="off"
+                aria-describedby={hintId}
+              />
+            </div>
+
+            <div role="group" aria-label="Matching families" className="search-hits">
+              {shownMatches.map((m) => {
+                const isOn = m.partName === activePartName
+                return (
+                  <button
+                    key={m.partName}
+                    type="button"
+                    aria-pressed={isOn}
+                    className={`hit-pill ${isOn ? 'hit-pill--active' : ''}`}
+                    onClick={() => pickTableAndFamily(m.tableId, m.partName)}
+                  >
+                    <strong>{m.partName}</strong>
+                    <span>{tableLabel(m.tableId)}</span>
+                  </button>
+                )
+              })}
+              {searchHint && (
+                <span id={hintId} aria-live="polite" className="search-hint">
+                  {searchHint}
+                </span>
+              )}
+            </div>
           </div>
 
-          <div role="group" aria-label="Matching families" className="search-hits">
-            {shownMatches.map((m) => {
-              const isOn = m.partName === activePartName
-              return (
-                <button
-                  key={m.partName}
-                  type="button"
-                  aria-pressed={isOn}
-                  className={`hit-pill ${isOn ? 'hit-pill--active' : ''}`}
-                  onClick={() => pickTableAndFamily(m.tableId, m.partName)}
-                >
-                  <strong>{m.partName}</strong>
-                  <span>{tableLabel(m.tableId)}</span>
-                </button>
-              )
-            })}
-            {searchHint && (
-              <span id={hintId} aria-live="polite" className="search-hint">
-                {searchHint}
-              </span>
-            )}
-          </div>
+          <button
+            type="button"
+            className="btn btn--outline-maroon btn--sm hall-edit-btn"
+            onClick={() => setEditingHall(true)}
+          >
+            Edit hall layout
+          </button>
         </div>
+
+        {floorDirty && (
+          <div className="pins-bar" role="status">
+            <span>
+              <strong>Hall layout updated.</strong> Re-solve to seat guests on your updated floor plan.
+            </span>
+            <button
+              type="button"
+              className="btn btn--maroon btn--sm"
+              disabled={solving}
+              onClick={onResolveFloor}
+            >
+              {solving ? 'Re-solving (~10s)…' : 'Re-solve for new hall'}
+            </button>
+          </div>
+        )}
 
         {pinsDirty && (
           <div className="pins-bar" role="status">
@@ -210,12 +305,33 @@ export default function FloorPlanScreen({
           </div>
         )}
 
+        {isCached && !floorDirty && !pinsDirty && (
+          <div className="cache-bar" role="status">
+            <span>
+              <strong>Loaded from DynamoDB cache.</strong> Identical guest list and floor plan was already solved on
+              AWS.
+            </span>
+            <button
+              type="button"
+              className="btn btn--sm"
+              disabled={solving}
+              onClick={onSolveFresh}
+            >
+              {solving ? 'Solving live (~10s)…' : 'Re-solve live on AWS'}
+            </button>
+          </div>
+        )}
+
         {solveError && (
           <div className="banner banner--error banner-row" role="alert">
             <span>
               <strong>Could not re-solve:</strong> {solveError.message}
             </span>
-            <button type="button" className="btn btn--outline-maroon btn--sm" onClick={onResolveWithPins}>
+            <button
+              type="button"
+              className="btn btn--outline-maroon btn--sm"
+              onClick={floorDirty ? onResolveFloor : onResolveWithPins}
+            >
               Retry
             </button>
           </div>
