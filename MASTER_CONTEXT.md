@@ -11,7 +11,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
 
 ## RIGHT NOW (update every session)
 
-- **As of:** Fri 18 Dec 2026, ~13:05 IST (build day 2; feature freeze Sat 19 Dec 22:00 IST; deadline Sun 20 Dec midnight IST)
+- **As of:** Fri 18 Dec 2026, ~15:30 IST (build day 2; feature freeze Sat 19 Dec 22:00 IST; deadline Sun 20 Dec midnight IST)
 - **Repo:** one repo only, `github.com/shashwatsrv/shaadi-seating-solver` (public, MIT).
   The old `-team` planning repo's history was merged into `main` with the SAM branch.
   Everyone works on `main`; run `pre-commit install` once per clone (gitleaks).
@@ -38,6 +38,11 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
   - Task 5: `sample-data/floor.json` (42 tables of 10, warmth mix 16/9/17) + guest list
     `test-data/large-120f.csv`. Seats all 405 guests on a laptop (docs/experiments.md EXP-3).
   - Task 8 (**deployed**): `frontend/` guests screen. Builds and lints clean.
+  - Task 21 (**done & verified live**, 18 Dec, Shivang): `tools/demo.py` zero-dependency
+    (stdlib-only) e2e script. Live run passed all 5 steps: created 128-bit event, uploaded
+    120 families (405 guests), initial solve finished in 14.0s (`best_found`, 0 unseated),
+    published baseline, re-planned late family of 6 (`Kapoor Late`) in 6.2s (`optimal`,
+    0 of 411 guests moved).
 - **Frontend UI redesign + tasks 9, 10, 12, 13, 14, 15 built in code, not deployed** (18 Dec, Harsh):
   all three screens restyled in the Haldi/Marigold/Mehndi design (`Rozha One` + `Mukta`, plain CSS,
   no UI library) with a Toran garland header and mobile-responsive layout:
@@ -57,6 +62,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
   - DONE: frontend `types.ts` + `api.ts` follow the API; `frontend/public/sample-floor.json`
     added. Wired to "Seat everyone →" (`d8104d2`).
   - DONE (code, undeployed): tasks 9, 10, 12, 13, 14, 15 frontend — see above.
+  - DONE: task 21 (`tools/demo.py`) — verified live 18 Dec.
   - Task 3 is Harsh's (claimed `66b76c9`): DONE, works on the
     live site. Branch `harsh/seat-button` is a separate scaffold: do not merge, delete.
   - `main` history was squashed/cleaned (`84e4dd6 Initial commit` + 17–18 Dec commits).
@@ -69,7 +75,7 @@ REJECTED / Unknown / TBD**. (Task statuses like READY/BACKLOG live only in the b
   build no longer works.
 - **Next action:** redeploy frontend to Amplify (with `VITE_API_URL`) and test the full live demo
   story end-to-end (Guests → Solve → Floor plan/pins/explanations → Publish → Late change → Moves diff);
-  then `demo.py` e2e script (task 21) and rough backup video (task 16).
+  then rough backup video (task 16) and README/writeup (task 18).
 - **Blockers:** spec gaps (Q-11). Account verification did not block Amplify (R-13).
 
 ---
@@ -113,3 +119,4 @@ build-plan), Q-8 (adjacency — build-plan), Q-9 (Vite — build-plan).
 | 2.0 | 17 Dec | Restructured to index + Right-now block; detail moved to `docs/decisions.md`, `docs/experiments.md`, `docs/risks.md`, `docs/submission.md`; dev log consolidated into CONTEXT.md; spec gaps + demo.py + gitleaks added to build plan |
 | 2.1 | 17 Dec | Task 9 floor plan screen added (undeployed); next action updated to frontend redeploy + task 12 |
 | 2.2 | 18 Dec | Frontend marigold UI redesign (Layout A) + tasks 10, 12, 13, 14, 15 built in code (undeployed); next action updated to Amplify redeploy + live e2e test |
+| 2.3 | 18 Dec | Task 21 (`tools/demo.py`) added and verified live (120 families / 405 guests solved in 14.0s, late family of 6 re-planned in 6.2s with 0 moves); next action updated to Amplify redeploy + task 16 backup video + task 18 writeup |
