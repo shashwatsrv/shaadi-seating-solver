@@ -83,3 +83,32 @@ Canonical log — MASTER_CONTEXT.md indexes here.
   `optimal` 15 of 15; 2 threads 13 of 15, with one run moving 51 guests instead of 14.
 - **Cold start:** the first solve after a deploy takes about 20 s longer (23 s for a re-plan
   that takes about 5 s warm).
+
+## EXP-7: Which late change to demo, and the `demo.py` count (18 Dec, local, 2 cores)
+
+- **`demo.py` bug:** it read `plan["moves"]`, but the contract key is `moved`, and its entries
+  have no size, so it always printed "0 guests moved". The "0 of 411" live result for task 21
+  was this bug, not the solver. Fixed: sizes come from the family list (split parts as in
+  `split.py`). Against the real api and solver code on moto, the fixed script printed
+  3 families / 7 of 411 guests moved for its late family (6 people, 1 elder).
+- **Setup:** site sample (`frontend/public/sample-wedding.csv` + `sample-floor.json`, 405 guests,
+  420 seats). Three first plans (each `best_found` at 10 s, all seated, no elder in the draught),
+  each used as the published plan; nine late changes against each. Pinned to 2 cores of a
+  cloud container, so not Lambda timings.
+- **No table can take a family of 6 in any first plan:** the most spare seats at one table was
+  3, 4 and 4 (15 spare seats spread over 8 to 10 tables). The "no table has room" hook is true.
+- **Results, guests moved across the three plans (all 27 re-plans `optimal`, 0.6 to 6 s, none unseated):**
+  | Late change | Guests moved |
+  |---|---|
+  | Add 6, no elders | 5, 3, 3 |
+  | **Add 6, 1 elder (`demo.py`)** | **5, 5, 5** |
+  | Add 6, 2 elders | 5, 5, 5 |
+  | Add 6, 1 wheelchair | 7, 9, 8 |
+  | Add 7, no elders | 5, 3, 3 |
+  | Add 8, 1 elder | 14, 8, 10 |
+  | Family of 4 grows to 7 | 13, 12, 12 |
+  | Family of 4 grows to 8, 1 elder | 13, 21, 20 (one run left an elder in the draught) |
+  | Cancel a family of 5+ | 0, 0, 0 |
+- **Pick for the video:** add a family of 6 with 1 elder. It moved 5 guests every time here and 7
+  in the moto run, which tells the story best. Rehearse it once on the live site, and quote
+  only the live number.

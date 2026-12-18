@@ -1,5 +1,6 @@
 import csv
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -43,6 +44,20 @@ def load_families_csv(path: Path) -> list[dict]:
                 fam["id"] = row["id"].strip()
             families.append(fam)
     return families
+
+
+def part_size(name: str, sizes: dict[str, int]) -> int:
+    """Guests in one entry of plan["seats"]: a family, or a part "Name (i/n)" of a split family.
+
+    Mirrors backend/seating/split.py: parts are near-equal, remainder to the earliest parts.
+    """
+    if name in sizes:
+        return sizes[name]
+    m = re.fullmatch(r"(.*) \((\d+)/(\d+)\)", name)
+    if m and m.group(1) in sizes:
+        base, rem = divmod(sizes[m.group(1)], int(m.group(3)))
+        return base + (1 if int(m.group(2)) - 1 < rem else 0)
+    return 0
 
 
 def poll_run(base_url: str, event_id: str, run_id: str, timeout_s: int = 60) -> dict:
@@ -107,10 +122,14 @@ def main():
     run2 = solve2["run"]
     res2 = poll_run(api_url, event_id, run2)
     plan2 = res2.get("plan") or {}
-    moves = plan2.get("moves") or []
-    moved_guests = sum(m.get("size", 0) for m in moves)
+    # The plan contract calls it "moved": [{name, from, to}], with no sizes.
+    moves = plan2.get("moved") or []
+    sizes = {f["name"]: f["size"] for f in families}
+    moved_guests = sum(part_size(m["name"], sizes) for m in moves)
     print(f"[5/5] Re-plan done in {time.time() - t1:.1f}s (run={run2}, status={plan2.get('status')})")
-    print(f"\nResult: {len(moves)} families / {moved_guests} of {total_guests + 6} guests moved.")
+    for m in moves:
+        print(f"      {m['name']} ({part_size(m['name'], sizes)}): {m['from']} -> {m['to']}")
+    print(f"\nResult: {len(moves)} families / {moved_guests} of {sum(sizes.values())} guests moved.")
 
 
 if __name__ == "__main__":
