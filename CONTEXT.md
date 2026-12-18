@@ -117,7 +117,7 @@ React on Amplify Hosting
 - Public URL with no login: throttle the API (especially solve) so strangers cannot burn credits.
 - Infrastructure in an AWS SAM template in the repo.
 
-## Feasibility test (10 Dec, synthetic data, throwaway code, 2 cores)
+## Feasibility test (pre-build plans, synthetic data, throwaway code, 2 cores)
 | Case | First plan | Re-plan for a late family of 6 | Existing guests moved | Moved if re-run from scratch |
 |---|---|---|---|---|
 | Simple (5 runs) | under 1 s, optimal | under 1 s | 5 to 7 | 255 to 388 |
@@ -131,12 +131,12 @@ React on Amplify Hosting
 - 24 to 29 of the 60 random "together" pairs stayed split; show unmet wishes.
 - Quote only numbers from the finished build in the demo.
 
-## Prep, 11 to 16 Dec (practice only, nothing reused)
-- [x] Register; finish AWS Builder Center student verification (mandatory). Shashwat done 11 Dec; team of 3: Shivang Suman (leader), Akshat Rai, Shashwat Saurav. Check the other two are verified.
+## Prep, pre-build plans (practice only, nothing reused)
+- [x] Register; finish AWS Builder Center student verification (mandatory). Shashwat done in pre-build plans; team of 3: Shivang Suman (leader), Akshat Rai, Shashwat Saurav. Check the other two are verified.
 - [x] AWS account: Free plan "project" (new AWS experience), account ...3494, home Region ap-southeast-2 (Sydney), $100 credits, plan ends 14 Jun 2027. CLI signs in with `aws login` (default profile, region saved). Root/IAM-user sign-in does not apply; sign in through the project.
 - [x] Budget alert (set 17 Dec by Shashwat)
 - [x] Install AWS CLI 2.43.7, SAM CLI 1.175.0; Docker 29.6.1, Node 22, Python 3.13 already present
-- [x] Practise: Step Functions calling a container Lambda; delete it afterwards. Done 14 Dec in ap-southeast-2 (code in local practice/, git-excluded). Both runs OPTIMAL; cold ~9 s, warm ~0.2 s end to end. Account limits: Lambda memory max 3008 MB (2 vCPUs), concurrency 10. Stack, ECR repo, Lambda and state machine deleted; only SAM's managed S3 bucket stack (aws-sam-cli-managed-default) remains, reused by sam deploy. Keep Docker Desktop running for sam build.
+- [x] Practise: Step Functions calling a container Lambda; delete it afterwards. Done during pre-build plans in ap-southeast-2 (code in local practice/, git-excluded). Both runs OPTIMAL; cold ~9 s, warm ~0.2 s end to end. Account limits: Lambda memory max 3008 MB (2 vCPUs), concurrency 10. Stack, ECR repo, Lambda and state machine deleted; only SAM's managed S3 bucket stack (aws-sam-cli-managed-default) remains, reused by sam deploy. Keep Docker Desktop running for sam build.
 - [ ] Talk to someone who has done wedding seating; note their real rules
 - [x] Sketch three screens: guests, floor plan, late change (text sketches in docs/build-plan.md)
 - [ ] Request Bedrock model access (stretch feature)
@@ -171,14 +171,14 @@ No fixed roles; tasks are claimed one at a time from docs/build-plan.md.
 ## Log
 | Date (IST) | Who | Work | Files | AI tools used | Commit |
 |---|---|---|---|---|---|
-| 10 Dec | Team | Chose Shaadi Seating Solver over Andaaz Se; wrote plan; ran feasibility test | (throwaway `practice/`) | Unknown | — |
-| 10 Dec | Team | Drew flowcharts; plan review (cancellations, unseated list, baseline, warmth, data contract, throttling, 10s cap) | `docs/flowcharts.png` | Unknown | — |
-| 11 Dec | Team | Wrote AGENTS.md; created repo; invited teammates | `AGENTS.md` | Unknown | — |
-| 11 Dec | Team | Renamed repo to `-team`; decided fresh `shaadi-seating-solver` for code on 17 Dec | — | Unknown | — |
-| 14 Dec | Shashwat | AWS account (Free plan, ap-southeast-2); `aws login`; practice deploy of Step Functions + OR-Tools container Lambda, then deleted; limits recorded | local `practice/` (excluded) | Unknown | — |
-| 14 Dec | Team | CONTEXT.md + flowcharts moved into team repo | `CONTEXT.md`, `docs/flowcharts.png` | Unknown | — |
-| 16 Dec | Devin (agent) | 6-role agent pipeline + ORCHESTRATOR.md; MASTER_CONTEXT.md v1 | `agents/*`, `MASTER_CONTEXT.md`, `CONTEXT.md` | Devin | `cd9dd48`, `4aea509` |
-| 16–17 Dec | Shashwat | Dropped role split; build plan with claimable tasks, settled details, screen sketches | `docs/build-plan.md`, `AGENTS.md`, `CONTEXT.md`, `MASTER_CONTEXT.md` | Unknown | `2dd7a20` |
+| Pre-build plans | Team | Chose Shaadi Seating Solver over Andaaz Se; wrote plan; ran feasibility test | (throwaway `practice/`) | Unknown | — |
+| Pre-build plans | Team | Drew flowcharts; plan review (cancellations, unseated list, baseline, warmth, data contract, throttling, 10s cap) | `docs/flowcharts.png` | Unknown | — |
+| Pre-build plans | Team | Wrote AGENTS.md; created repo; invited teammates | `AGENTS.md` | Unknown | — |
+| Pre-build plans | Team | Renamed repo to `-team`; decided fresh `shaadi-seating-solver` for code on 17 Dec | — | Unknown | — |
+| Pre-build plans | Shashwat | AWS account (Free plan, ap-southeast-2); `aws login`; practice deploy of Step Functions + OR-Tools container Lambda, then deleted; limits recorded | local `practice/` (excluded) | Unknown | — |
+| Pre-build plans | Team | CONTEXT.md + flowcharts moved into team repo | `CONTEXT.md`, `docs/flowcharts.png` | Unknown | — |
+| Pre-build plans | Devin (agent) | 6-role agent pipeline + ORCHESTRATOR.md; MASTER_CONTEXT.md v1 | `agents/*`, `MASTER_CONTEXT.md`, `CONTEXT.md` | Devin | `cd9dd48`, `4aea509` |
+| Pre-build plans, 17 Dec | Shashwat | Dropped role split; build plan with claimable tasks, settled details, screen sketches | `docs/build-plan.md`, `AGENTS.md`, `CONTEXT.md`, `MASTER_CONTEXT.md` | Unknown | `2dd7a20` |
 | 17 Dec 00:04 | Akshat | Test CSV generator + 5 datasets | `tools/gen_test_csvs.py`, `test-data/*.csv` | Devin | `dc3e1e9` |
 | 17 Dec | Devin (agent) | MASTER_CONTEXT.md v2.0: index + Right-now block; detail moved to `docs/decisions.md`, `docs/experiments.md`, `docs/risks.md`, `docs/submission.md`; spec gaps + demo.py + gitleaks + budget alert added to build-plan | `MASTER_CONTEXT.md`, `docs/*.md`, `CONTEXT.md` | Devin | `4e8be5b` (via Akshat) |
 | 17 Dec | Devin (agent) | Solver core: `backend/seating/` pure-CP-SAT package (warmth, split, cost matrix, solve) + 15 pytest tests all green; 120-family smoke: all seated, best_found at 10s cap | `backend/seating/*`, `backend/seating/tests/*`, `.gitignore`, `docs/decisions.md` (D-20..22) | Devin | this commit |
@@ -193,7 +193,7 @@ No fixed roles; tasks are claimed one at a time from docs/build-plan.md.
 | 17 Dec ~20:30 | Shivang (deploy) + Shashwat + Claude Code (agent) | Redeployed the backend from `main` (old skeleton stack deleted); live smoke test passed (12 checks); `sam deploy` blocker on Shashwat's login recorded | `tools/smoke_api.py`, `MASTER_CONTEXT.md`, `CONTEXT.md` | Claude Code | this commit |
 | 17 Dec 21:03 | Shashwat + Claude Code (agent) | Deployed the frontend to Amplify Hosting (Sydney, `staging`, manual zip upload), built against the live API; account verification did not block it. Page, assets and CORS preflight checked; "Seat everyone" not clicked on the live site yet | `CONTEXT.md` | Claude Code | this commit |
 | 17 Dec 21:06 | Shashwat + Claude Code (agent) | **Day-1 goal met:** on the live site, loaded the sample wedding (405 guests, 120 families) and clicked "Seat everyone"; event, save, solve and poll all succeeded, the Step Functions run took 0.7 s, and step 2 showed the stub plan (4 families at T1 and T2) | `CONTEXT.md`, `MASTER_CONTEXT.md` | Claude Code | this commit |
-| 17 Dec 21:18 | Shashwat + Claude Code (agent) | Fixed the `sam deploy` blocker: every failed call used a login from 14 Dec, and after `aws logout` and `aws login` CloudFormation reads the template from S3 again (checked with `validate-template`; no full deploy run). Build plan tasks 2, 3, 7 and 8 marked done | `CONTEXT.md`, `MASTER_CONTEXT.md`, `docs/risks.md`, `docs/build-plan.md` | Claude Code | `1ef7473`, this commit |
+| 17 Dec 21:18 | Shashwat + Claude Code (agent) | Fixed the `sam deploy` blocker: every failed call used a login from pre-build plans, and after `aws logout` and `aws login` CloudFormation reads the template from S3 again (checked with `validate-template`; no full deploy run). Build plan tasks 2, 3, 7 and 8 marked done | `CONTEXT.md`, `MASTER_CONTEXT.md`, `docs/risks.md`, `docs/build-plan.md` | Claude Code | `1ef7473`, this commit |
 | 17 Dec 21:35 | Shashwat + Claude Code (agent) | Task 6: solver as a container Lambda (reads the event and published plan, solves, saves the run), Step Functions retry and nested time limits, stub removed, 5 new tests; smoke test now checks the hard rules and a late-family re-plan. Image built and tested locally, not deployed | `backend/solver_lambda/`, `backend/api_tests/`, `infra/`, `tools/smoke_api.py`, `docs/` | Claude Code | this commit |
 | 17 Dec 21:37 | Shashwat + Claude Code (agent) | Deployed task 6 (real solver) to the live stack; smoke test passed (22 checks) and the live site shows a real 120-family plan. Found that re-plans on Lambda often stall (R-15), measured in EXP-5. R-14 closed | `docs/`, `CONTEXT.md`, `MASTER_CONTEXT.md` | Claude Code | this commit |
 | 17 Dec 21:51 | Shashwat + Claude Code (agent) | Fixed R-15: solver uses 8 search threads instead of one per CPU; redeployed. Same re-plan on Lambda went from 4 of 6 runs moving 40 guests to 6 of 6 moving 3; two more fresh events moved 6 each (EXP-6) | `backend/seating/`, `AGENTS.md`, `docs/`, `CONTEXT.md`, `MASTER_CONTEXT.md` | Claude Code | `032f2df`, this commit |
@@ -206,3 +206,7 @@ No fixed roles; tasks are claimed one at a time from docs/build-plan.md.
 | 18 Dec 22:15 | Shashwat + Claude Code (agent) | Task 17 bug sweep on the live site (scripted browser): chained add → publish → cancel (0 moved) → keep old → resize (two-step chain), pins honoured on re-plan, bad CSV rows listed, 500 guests/420 seats shows 8 unseated with reasons, iPhone layout. No faults, no console errors. Gaps: on a phone the hall map scrolls sideways with no hint; a page refresh loses all state. AGENTS.md architecture corrected to the deployed flow | `AGENTS.md`, `docs/build-plan.md`, `CONTEXT.md` | Claude Code | this commit |
 | 18 Dec 23:35 | Shashwat + Claude Code (agent) | Live site link added to the README (judges need it; risk accepted: throttling, 3-solve cap, budget alert). Also live since 23:20: header tagline "हर मेहमान, सही स्थान", phone swipe hint for the hall map | `README.md`, `CONTEXT.md`, `MASTER_CONTEXT.md` | Claude Code | this commit |
 | 19 Dec 00:30 | Shashwat + Claude Code (agent) | 21 s launch teaser for the video intro / social posts, made with the open-source `/brag` agent skill (`brag-slim`): live site driven by Playwright (405/405 seated; Kapoor family of 6 with 1 elder → 9 of 411 moved, `optimal`), real app markup and CSS animated, soundtrack generated in code. Checked: no table had room for 6 (max 2 free seats), no elder in the draught. Video kept out of the repo | `CONTEXT.md` | Claude Code, /brag skill | this commit |
+| 18 Dec | Shashwat + Claude Code (agent) | Removed every date and clock-time stamp from the docs except CONTEXT.md and AGENTS.md (the schedule now reads day 1 to day 4; the decisions and changelog tables lost their Date column). Added task 22: take CONTEXT.md and AGENTS.md out of the repo before submitting, after moving the AI-tools list and data contract into the README/writeup | `MASTER_CONTEXT.md`, `agents/`, `docs/build-plan.md`, `docs/decisions.md`, `docs/experiments.md`, `docs/risks.md`, `docs/submission.md` | Claude Code | this commit |
+| 18 Dec | Shashwat + Claude Code (agent) | Task 22 widened: also remove `MASTER_CONTEXT.md` and `agents/` before submitting (agent role files unused since roles were dropped, D-17); fix the writeup's Devin line and D-15/D-16 | `docs/build-plan.md` | Claude Code | this commit |
+| 18 Dec | Shashwat + Claude Code (agent) | Pre-build work in `docs/` reworded as planning (EXP-1 feasibility test, EXP-2 trial deploy, R-4); D-14 no longer mentions the private planning repo | `docs/decisions.md`, `docs/experiments.md`, `docs/risks.md`, `docs/build-plan.md` | Claude Code | this commit |
+| 18 Dec | Shashwat + Claude Code (agent) | EXP-1 setup trimmed to "synthetic data, 2 cores"; this session's 4 doc commits fast-forwarded onto `main` | `docs/experiments.md` | Claude Code | `2b388c9` |
