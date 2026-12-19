@@ -132,3 +132,24 @@ Canonical log — MASTER_CONTEXT.md indexes here.
 - **Live on Lambda after deploying `674476a`** (same 10-run loop plus one warm-up): 11 of 11
   re-plans `optimal` in 3.2 to 6.8 s, 4 to 9 guests moved, none unseated. Before: 6 of 10 `optimal`, 4 hit the
   cap with 11 to 18 moved. On the live site: "7 of 411 guests move", `Optimal re-plan`, 6.6 s.
+
+## EXP-9: Live demo story in a browser, before and after the solve cache
+
+- **Setup:** scripted Chromium on the live site, 1280×800: "Use a sample wedding" (405 guests, 120 families,
+  42 tables), "Seat everyone", "Publish plan", then a late family of 6 with 1 elder and "Re-plan with minimal
+  moves", then a page refresh. Times are from the click until the result is on screen, so they include saving the
+  event, the Step Functions run and the app's 1.5 s polling. Three runs: A and B on the backend from EXP-8, C after
+  deploying the solve cache (`8c589b1`) and filling it with `tools/warm_cache.py`.
+
+| Run | First plan | Re-plan for the late family | Guests moved |
+|---|---|---|---|
+| A | 405 of 405, `best_found`, 17.9 s | `optimal`, 6.7 s | 7 of 411 |
+| B | 405 of 405, `best_found`, 15.2 s | `optimal`, 10.2 s | 11 of 411 |
+| C (cache live) | 405 of 405, `best_found`, **4.3 s, served from the cache** ("Cached" label) | `optimal`, 6.4 s | 7 of 411 |
+
+- **Cache:** the API answered a cached solve of the sample in 0.8 s (`cached: true`); in the browser the rest
+  of the 4.3 s is creating and saving the event. A cached plan starts no Step Functions run; re-plans depend on
+  the published plan, so they still run the solver live.
+- **Refresh:** after each refresh the page restored the re-planned plan (411 of 411 seated). It opens on the
+  seating plan, not the moves view.
+- No console errors in any run. Combined with EXP-8: 14 of 14 live re-plans `optimal`, 4 to 11 guests moved.
