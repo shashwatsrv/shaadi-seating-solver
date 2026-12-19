@@ -47,7 +47,7 @@ Planning only: no code here. Architecture, scope and solver rules are in [AGENTS
 | 13 | Moves view: old and new table for each moved family, highlighted on the plan | `frontend/` | 11, 12 | **Full demo story works live** | Harsh (done, checked live) |
 | 14 | "Why here?" and "Why not table 3?" | `backend/seating/`, `frontend/` | 6, 9 | Answers match the solver's own rules | Harsh (frontend rules-based, deployed) |
 | 15 | Phone layout; then pin a family; then the slider | `frontend/` | 13 | Each one only if the previous is done | Harsh (done, deployed) |
-| 16 | Rough backup video | none | 13 | Saved before sleeping | |
+| 16 | Rough backup video | none | 13 | Saved before sleeping | Shashwat + Claude Code (done: 57 s silent screen recording of the live story, 405/405 seated, late family of 6 → 7 of 411 move, optimal; not in the repo) |
 
 If 13 is not working by 18:00, drop 14 and 15 and all help with 13.
 
