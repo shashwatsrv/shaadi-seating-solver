@@ -52,7 +52,7 @@ Everything runs in `ap-southeast-2` (Sydney), on a new account with a 10-functio
 the API caps concurrent solves at 3.
 
 ## AI tools used
-- **Claude Code** (Anthropic): the API Lambda and its tests, the frontend API client and "Seat everyone" wiring,
+- **Claude Code** (Anthropic): the build plan, the API Lambda and its tests, the frontend API client and "Seat everyone" wiring,
   the SAM template changes, the solver container Lambda, AWS deploys and live checks, the sample wedding, the
   fixes for slow and cut-short re-plans on Lambda (8 search threads, the greedy starting plan), the demo script
   fix, the solve cache's container build fix, the README, this writeup and the experiments. The 20 s launch
@@ -64,6 +64,6 @@ the API caps concurrent solves at 3.
   editor and the DynamoDB solve cache.
 
 > **To confirm before submitting, then delete this note:** whether an AI tool was used for `tools/demo.py`
-> (Shivang) and for the build plan (Shashwat).
+> (Shivang's end-to-end demo script).
 
 The solver itself uses no AI at run time: it is a constraint solver, and its explanations are plain code.
