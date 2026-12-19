@@ -1,4 +1,7 @@
-api
+# The solver image needs only the shared cache module from api/
+api/*
+!api/__init__.py
+!api/cache.py
 api_tests
 **/tests
 **/__pycache__
