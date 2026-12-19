@@ -63,7 +63,6 @@ the API caps concurrent solves at 3.
   (floor plan, late-change screen, explanations, phone layout). Antigravity also built the drag-and-drop hall
   editor and the DynamoDB solve cache.
 
-> **To confirm before submitting, then delete this note:** whether an AI tool was used for `tools/demo.py`
-> (Shivang's end-to-end demo script).
+Written without AI tools: the end-to-end demo script, `tools/demo.py`.
 
 The solver itself uses no AI at run time: it is a constraint solver, and its explanations are plain code.
