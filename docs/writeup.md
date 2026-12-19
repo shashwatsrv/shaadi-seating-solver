@@ -52,17 +52,8 @@ Everything runs in `ap-southeast-2` (Sydney), on a new account with a 10-functio
 the API caps concurrent solves at 3.
 
 ## AI tools used
-- **Claude Code** (Anthropic): the build plan, the API Lambda and its tests, the frontend API client and "Seat everyone" wiring,
-  the SAM template changes, the solver container Lambda, AWS deploys and live checks, the sample wedding, the
-  fixes for slow and cut-short re-plans on Lambda (8 search threads, the greedy starting plan), the demo script
-  fix, the solve cache's container build fix, the README, this writeup and the experiments. The 20 s launch
-  teaser was made in Claude Code with the open-source `/brag` skill.
-- **Devin** (Cognition): the first solver core with its tests, the frontend scaffold and guests screen, the test
-  guest-list generator, the first floor plan screen, and restoring the plan after a page refresh.
-- **Claude Design** (Anthropic) and **Antigravity** (Google): the marigold UI design and its implementation
-  (floor plan, late-change screen, explanations, phone layout). Antigravity also built the drag-and-drop hall
-  editor and the DynamoDB solve cache.
-
-Written without AI tools: the end-to-end demo script, `tools/demo.py`.
+- **Claude Code** (Anthropic): build plan, backend and AWS deploys, solver fixes, docs
+- **Devin** (Cognition): first solver core, frontend scaffold, refresh restore
+- **Claude Design** (Anthropic) and **Antigravity** (Google): UI design and implementation, hall editor, solve cache
 
 The solver itself uses no AI at run time: it is a constraint solver, and its explanations are plain code.
