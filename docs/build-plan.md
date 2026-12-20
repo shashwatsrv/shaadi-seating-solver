@@ -12,7 +12,7 @@ Planning only: no code here. Architecture, solver rules and the data contract ar
 
 ## Before you start
 - [ ] All three see "cleared to take part" on the hackathon page
-- [ ] Docker Desktop running; `aws login` works (project **New Project**, region `ap-southeast-2`)
+- [x] Docker Desktop running; `aws login` works (project **New Project**, region `ap-southeast-2`)
 - [ ] Everyone has read the README and this file
 - [x] **Budget alert set** (~5 min, needs an email) — the public URL goes live today
 - [ ] Spec gaps below agreed (15 min sync) — they change the contract and solver
@@ -28,7 +28,7 @@ Planning only: no code here. Architecture, solver rules and the data contract ar
 | 4 | Solver with tests: warmth, splitting, hard rules, penalties, 10 s cap | `backend/seating/` | 1 | All solver tests below pass on a laptop | Devin (done) |
 | 5 | Sample wedding: about 400 guests, 120 families, 42 tables of 10, invented names | `sample-data/` | 1 | Solver seats it on a laptop; time and status noted | Shashwat (done) |
 
-2, 3 and 4 touch different folders, so they can run at the same time. If 2 and 3 are not working together by 14:00, everyone stops and fixes that.
+2, 3 and 4 touch different folders, so they can run at the same time. If 2 and 3 are not working together by midday, everyone stops and fixes that.
 
 ### Day 2: real plan on screen
 | # | Task | Folder | Needs | Done when | Who |
@@ -39,7 +39,7 @@ Planning only: no code here. Architecture, solver rules and the data contract ar
 | 9 | Floor plan screen: grid, warmth colours, doors, heaters, who sits where | `frontend/` | 3 | **400 guests on screen from a live solve** | Devin + Harsh (done, checked live) |
 | 10 | Unseated list and compromises panel | `frontend/` | 9 | Every unmet wish is visible | Harsh (done, checked live) |
 
-### Day 3: the feature that wins. Freeze at 22:00
+### Day 3: the feature that wins. Feature freeze at the end of the day
 | # | Task | Folder | Needs | Done when | Who |
 |---|---|---|---|---|---|
 | 11 | Re-plan in the solver: move penalty, hint, list of moves, with tests | `backend/seating/` | 4 | Late family of 6 moves only a few people | Devin (done) |
@@ -49,15 +49,15 @@ Planning only: no code here. Architecture, solver rules and the data contract ar
 | 15 | Phone layout; then pin a family; then the slider | `frontend/` | 13 | Each one only if the previous is done | Harsh (done, deployed) |
 | 16 | Rough backup video | none | 13 | Saved before sleeping | Shashwat + Claude Code (done: 57 s silent screen recording of the live story, 405/405 seated, late family of 6 → 7 of 411 move, optimal; not in the repo) |
 
-If 13 is not working by 18:00, drop 14 and 15 and all help with 13.
+If 13 is not working by early evening, drop 14 and 15 and all help with 13.
 
 ### Day 4: ship
 | # | Task | Needs | Done when | Who |
 |---|---|---|---|---|
 | 17 | Bug fixes only | 13 | Full story run three times without a fault | Shashwat + Claude Code (8 live paths passed, no faults) |
-| 18 | README and writeup: problem, build, where AWS fits, AI tools used | 13 | Read once by someone who did not write it | Shashwat + Claude Code (README and writeup match the live build: hall editor, refresh restore, solve cache, live numbers from EXP-9; AI-tools list rebuilt from the log. Open: a read by a teammate) |
-| 19 | Final video, under 3 min, AWS on screen | 17 | On YouTube by 16:00 | |
-| 20 | Submit | 18, 19, 22 | Submitted by 20:00 (the form closes at midnight) | |
+| 18 | README and writeup: problem, build, where AWS fits, AI tools used | 13 | Read once by someone who did not write it | Shashwat + Claude Code (README and writeup match the live build: hall editor, refresh restore, solve cache, live numbers from EXP-9; AI-tools list rebuilt from the log; read and rewritten by Shivang, AI tools reviewed by Dev) |
+| 19 | Final video, under 3 min, AWS on screen | 17 | On YouTube with time to spare before submitting | |
+| 20 | Submit | 18, 19, 22 | Submitted a few hours before the form closes | |
 | 21 | `demo.py` end-to-end script against the live API: load sample → solve → add late family → solve → publish. Doubles as e2e test, backup demo, and throttle check | root/tools | 13 | One command reproduces the whole demo story | Shivang (done; move count fixed `fae5a30`) |
 | 22 | Remove the internal planning notes (status log, agent spec, agent index and role files) from the repo before submitting; first move the data contract and API calls into the README, then fix everything that pointed at them | 18 | The notes are gone and nothing points at them | Shashwat + Claude Code (done) |
 

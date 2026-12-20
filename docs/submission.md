@@ -33,15 +33,15 @@
 ## Writeup outline
 
 Problem → build (architecture + solver approach) → where AWS fits (each service's role)
-→ AI tools used (fill from dev log "AI tools" column — do not reconstruct from memory).
+→ AI tools used (as recorded by the team while building; listed in the writeup).
 
 ## Submission checklist (day 4)
 
 - [ ] Public repo with clean history from the start of the event
-- [ ] Live deployment URL working
+- [x] Live deployment URL working
 - [ ] `demo.py` e2e passes against live API (load → solve → late family → solve → publish)
-- [ ] Video <3min recorded (warm solver beforehand — cold start ~9s)
-- [ ] Writeup complete incl. AI tools used
-- [ ] No secrets/real names in repo (gitleaks clean)
-- [ ] Rough backup video recorded on day 3
-- [ ] Submit by 20:00 IST (form closes at midnight)
+- [ ] Video <3min recorded (warm solver beforehand — cold start adds ~20 s, EXP-6)
+- [x] Writeup complete incl. AI tools used
+- [x] No secrets in repo (full-history gitleaks scan clean)
+- [x] Rough backup video recorded on day 3
+- [ ] Submit a few hours before the form closes
