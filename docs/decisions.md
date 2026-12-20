@@ -1,7 +1,7 @@
 # Decisions Log
 
 Every important product, design, architecture, and implementation decision.
-Canonical list — MASTER_CONTEXT.md indexes here. Statuses: CONFIRMED / PROPOSED /
+Statuses: CONFIRMED / PROPOSED /
 REJECTED / SUPERSEDED. Never erase reversed decisions; mark them SUPERSEDED.
 
 | ID | Decision | Reasoning | Alternatives | Status |
@@ -20,8 +20,8 @@ REJECTED / SUPERSEDED. Never erase reversed decisions; mark them SUPERSEDED.
 | D-12 | SAM template for all IaC | No click-ops; reproducible | Console/manual | CONFIRMED |
 | D-13 | Fixed-grid floor plan first, drag later | UI is the biggest time sink | Drag-and-drop editor | CONFIRMED |
 | D-14 | Code in one public repo, `shaadi-seating-solver` (MIT) | The submission needs a public repo | — | CONFIRMED |
-| D-15 | 6-role agent pipeline in `agents/` (tool-agnostic markdown personas) | Async team + AI-assisted dev; any provider can load personas | Provider-specific config only | CONFIRMED |
-| D-16 | MASTER_CONTEXT.md as index + Right-now block; facts live in one file each | Doc was duplicating AGENTS.md/build-plan/CONTEXT.md; every agent session paid the cost | One giant context file | CONFIRMED |
+| D-15 | 6-role agent pipeline (tool-agnostic markdown personas, one per role) | Async team + AI-assisted dev; any provider can load personas | Provider-specific config only | SUPERSEDED by D-17; the persona files were removed before submitting |
+| D-16 | One index file + "right now" block for agents; facts live in one file each | The index was duplicating the spec, build plan and status log; every agent session paid the cost | One giant context file | SUPERSEDED: the index, spec and status log were internal notes, removed before submitting; the spec and data contract now live in the README |
 | D-17 | No fixed roles — claim tasks from `docs/build-plan.md` Who column | Flexibility; one task per person; never two in same folder | Fixed 3-way role split | CONFIRMED |
 | D-18 | Build-plan settled details (Vite+React+TS plain CSS; Python backend + shared `backend/seating/`; HTTP API; single DDB table `EVENT#`/`META`+`RUN#`; king-move distance; adjacency = penalty ~300; `Name (i/n)` splits; input limits; solve throttle + 429 at 3 running) | Removes day-1 blockers; recorded in `docs/build-plan.md` | Decide during build | CONFIRMED |
 | D-19 | Test CSV generator + datasets (`test-data/`, `tools/gen_test_csvs.py`) | Reusable fake-guest data at multiple scales | Hand-write CSVs | CONFIRMED |

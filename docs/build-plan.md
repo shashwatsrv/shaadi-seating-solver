@@ -1,6 +1,6 @@
 # Build plan
 
-Planning only: no code here. Architecture, scope and solver rules are in [AGENTS.md](../AGENTS.md). This file says what to do, in what order, and settles the details that were still open.
+Planning only: no code here. Architecture, solver rules and the data contract are in the [README](../README.md). This file says what to do, in what order, and settles the details that were still open.
 
 ## How we work (no roles)
 - Anyone takes any task. Claim it by putting your name in the **Who** column and pushing that change first.
@@ -13,7 +13,7 @@ Planning only: no code here. Architecture, scope and solver rules are in [AGENTS
 ## Before you start
 - [ ] All three see "cleared to take part" on the hackathon page
 - [ ] Docker Desktop running; `aws login` works (project **New Project**, region `ap-southeast-2`)
-- [ ] Everyone has read AGENTS.md and this file
+- [ ] Everyone has read the README and this file
 - [x] **Budget alert set** (~5 min, needs an email) — the public URL goes live today
 - [ ] Spec gaps below agreed (15 min sync) — they change the contract and solver
 
@@ -54,7 +54,7 @@ If 13 is not working by 18:00, drop 14 and 15 and all help with 13.
 ### Day 4: ship
 | # | Task | Needs | Done when | Who |
 |---|---|---|---|---|
-| 17 | Bug fixes only | 13 | Full story run three times without a fault | Shashwat + Claude Code (8 live paths passed, no faults; see CONTEXT.md log) |
+| 17 | Bug fixes only | 13 | Full story run three times without a fault | Shashwat + Claude Code (8 live paths passed, no faults) |
 | 18 | README and writeup: problem, build, where AWS fits, AI tools used | 13 | Read once by someone who did not write it | Shashwat + Claude Code (README and writeup match the live build: hall editor, refresh restore, solve cache, live numbers from EXP-9; AI-tools list rebuilt from the log. Open: a read by a teammate) |
 | 19 | Final video, under 3 min, AWS on screen | 17 | On YouTube by 16:00 | |
 | 20 | Submit | 18, 19, 22 | Submitted by 20:00 (the form closes at midnight) | |
@@ -94,7 +94,7 @@ Families and floor plan sit in one item. At 120 families that should be well und
 
 **Solver determinism:** fix `random_seed` for the demo scenario and rehearse it once. Multi-worker CP-SAT is non-deterministic — "only N moved" can drift between takes.
 
-## Spec gaps to settle (confirm before coding; change the contract in AGENTS.md in the same commit)
+## Spec gaps to settle (confirm before coding; change the contract in the README in the same commit)
 
 1. **Pins can make the model infeasible.** Pins and keep-apart are both hard rules; two pinned feuding families (or pins over capacity) return no plan, breaking "always returns a plan". Either validate pins in the `validate` step and 400 with the conflict named, or make pins a heavy penalty. Add a solver test either way.
 2. **Family identity is the name.** A rename breaks the "moved" diff, and `Name (1/2)` can collide with a real name. Add an `id` field to the family contract when the contract is agreed, while it's cheap.

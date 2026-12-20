@@ -1,6 +1,5 @@
 # Bugs, Blockers & Risks
 
-Canonical risk register — MASTER_CONTEXT.md indexes here.
 Types: Bug / Technical blocker / Dependency / Product risk / Integration risk /
 Security risk / Deadline risk / Demo risk.
 

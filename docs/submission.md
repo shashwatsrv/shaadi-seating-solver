@@ -1,7 +1,5 @@
 # Hackathon Submission & Demo
 
-Canonical submission doc — MASTER_CONTEXT.md indexes here.
-
 ## Requirements (CONFIRMED from rules)
 
 - Public repo, YouTube video <3 min, short writeup (problem, build, where AWS fits,

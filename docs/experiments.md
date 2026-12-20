@@ -1,7 +1,6 @@
 # Experiments & Validation
 
 Measured results only. Never claim improvements without recorded numbers.
-Canonical log — MASTER_CONTEXT.md indexes here.
 
 ## EXP-1: CP-SAT feasibility test (planning, before the build)
 
