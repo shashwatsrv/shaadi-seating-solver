@@ -140,7 +140,7 @@ python tools/demo.py <ApiUrl>
 | `frontend/` | Vite + React + TypeScript web app (plain CSS, no UI library) |
 | `test-data/` | Synthetic guest lists, including edge cases |
 | `tools/` | Demo script (`demo.py`), cache warm-up (`warm_cache.py`), live smoke test, test-data and sample-hall generators |
-| `docs/` | Build plan, design decisions, experiments, risks, submission notes, [writeup](docs/writeup.md), flowcharts |
+| `docs/` | Build plan, design decisions, experiments, risks, submission notes, [writeup](docs/writeup.md), solver flowchart |
 
 ## Team
 Shivang Suman, Akshat Rai, Shashwat Saurav and Harsh Gautam, for AWS Winter Hacks 2026.
