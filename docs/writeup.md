@@ -46,7 +46,7 @@ short by the time limit returns a small change.
 | **Lambda** | A small `api` function for input checks, saving and status, plus the solver as a **container image**, because OR-Tools is too large for a zip |
 | **Step Functions** | Runs each solve asynchronously: a solve can take longer than API Gateway's ~30 s limit, so the app starts a run and polls. Retries and a catch-all step mark failed runs, so the app never waits forever |
 | **DynamoDB** | Stores each event's guest list, floor plan and every plan version, including the published baseline that re-plans start from, plus a cache of finished plans keyed by a hash of the solve input, so a repeat solve skips the solver |
-| **AWS SAM** | The whole backend is one template in the repo; nothing was created by hand |
+| **AWS SAM** | The whole backend is one template in the repo |
 
 Everything runs in `ap-southeast-2` (Sydney), on a new account with a 10-function Lambda concurrency limit, so
 the API caps concurrent solves at 3.
@@ -55,5 +55,6 @@ the API caps concurrent solves at 3.
 - **Claude Code** (Anthropic): build plan, backend and AWS deploys, solver fixes, docs
 - **Devin** (Cognition): first solver core, frontend scaffold, refresh restore
 - **Claude Design** (Anthropic) and **Antigravity** (Google): UI design and implementation, hall editor, solve cache
+- **Gemini** (Google): initial SAM skeleton and stub Lambda, AWS CloudFormation/CLI troubleshooting, the end-to-end demo script, and sample CSV edits
 
-The solver itself uses no AI at run time: it is a constraint solver, and its explanations are plain code.
+The solver itself uses no AI at run time; it is a constraint solver.
