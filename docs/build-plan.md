@@ -25,8 +25,8 @@ Planning only: no code here. Architecture, solver rules and the data contract ar
 | 1 | Create the empty public repo `shaadi-seating-solver`, add licence, short README, and a **gitleaks pre-commit hook** (~10 min). | root | — | All three have pushed a commit | |
 | 2 | SAM template: HTTP API, api Lambda, DynamoDB, Step Functions returning a fixed stub plan | `infra/`, `backend/api/` | 1 | `POST /solve` then polling returns the stub | Shivang (done, deployed) |
 | 3 | Vite React app with one button that solves and shows the stub; deploy on Amplify | `frontend/` | 1 (live test needs 2) | **Button on the live site shows the stub plan** | Harsh (done, checked live) |
-| 4 | Solver with tests: warmth, splitting, hard rules, penalties, 10 s cap | `backend/seating/` | 1 | All solver tests below pass on a laptop | Devin (done) |
-| 5 | Sample wedding: about 400 guests, 120 families, 42 tables of 10, invented names | `sample-data/` | 1 | Solver seats it on a laptop; time and status noted | Shashwat (done) |
+| 4 | Solver with tests: warmth, splitting, hard rules, penalties, 10 s cap | `backend/seating/` | 1 | All solver tests below pass on a laptop | Harsh (done) |
+| 5 | Sample wedding: about 400 guests, 120 families, 42 tables of 10, invented names | `sample-data/` | 1 | Solver seats it on a laptop; time and status noted | Shivang (done) |
 
 2, 3 and 4 touch different folders, so they can run at the same time. If 2 and 3 are not working together by midday, everyone stops and fixes that.
 
@@ -36,18 +36,18 @@ Planning only: no code here. Architecture, solver rules and the data contract ar
 | 6 | Solver as a container Lambda, replacing the stub | `infra/`, `backend/` | 2, 4 | Live solve of the sample wedding works | Shashwat (done, checked live) |
 | 7 | api Lambda: all calls, input checks, throttling | `backend/api/` | 2 | Bad input gets a clear 400; a burst of solves gets 429 | Shashwat (done, deployed) |
 | 8 | Guests screen: CSV upload, sample button, bad rows listed | `frontend/` | 3 | Sample loads in one click | Akshat (done, deployed) |
-| 9 | Floor plan screen: grid, warmth colours, doors, heaters, who sits where | `frontend/` | 3 | **400 guests on screen from a live solve** | Devin + Harsh (done, checked live) |
+| 9 | Floor plan screen: grid, warmth colours, doors, heaters, who sits where | `frontend/` | 3 | **400 guests on screen from a live solve** | Harsh (done, checked live) |
 | 10 | Unseated list and compromises panel | `frontend/` | 9 | Every unmet wish is visible | Harsh (done, checked live) |
 
 ### Day 3: the feature that wins. Feature freeze at the end of the day
 | # | Task | Folder | Needs | Done when | Who |
 |---|---|---|---|---|---|
-| 11 | Re-plan in the solver: move penalty, hint, list of moves, with tests | `backend/seating/` | 4 | Late family of 6 moves only a few people | Devin (done) |
+| 11 | Re-plan in the solver: move penalty, hint, list of moves, with tests | `backend/seating/` | 4 | Late family of 6 moves only a few people | Harsh (done) |
 | 12 | Publish, and late-change form (add, cancel, change size) | `frontend/`, `backend/api/` | 7, 9 | Works on the live site | Harsh (done, checked live) |
 | 13 | Moves view: old and new table for each moved family, highlighted on the plan | `frontend/` | 11, 12 | **Full demo story works live** | Harsh (done, checked live) |
 | 14 | "Why here?" and "Why not table 3?" | `backend/seating/`, `frontend/` | 6, 9 | Answers match the solver's own rules | Harsh (frontend rules-based, deployed) |
 | 15 | Phone layout; then pin a family; then the slider | `frontend/` | 13 | Each one only if the previous is done | Harsh (done, deployed) |
-| 16 | Rough backup video | none | 13 | Saved before sleeping | Shashwat + Claude Code (done: 57 s silent screen recording of the live story, 405/405 seated, late family of 6 → 7 of 411 move, optimal; not in the repo) |
+| 16 | Rough backup video | none | 13 | Saved before sleeping | Shivang (done: 57 s silent screen recording of the live story, 405/405 seated, late family of 6 → 7 of 411 move, optimal; not in the repo) |
 
 If 13 is not working by early evening, drop 14 and 15 and all help with 13.
 
