@@ -4,7 +4,7 @@
 
 Built for **AWS Winter Hacks** (WeMakeDevs) on AWS Lambda, Step Functions, DynamoDB, API Gateway and Amplify.
 
-> **Live demo:** [staging.d1em80jptfmq7z.amplifyapp.com](https://staging.d1em80jptfmq7z.amplifyapp.com) (try "Use a sample wedding", then "Seat everyone") · **Video:** _link added at submission_
+> **Live demo:** [staging.d1em80jptfmq7z.amplifyapp.com](https://staging.d1em80jptfmq7z.amplifyapp.com) (try "Use a sample wedding", then "Seat everyone") · **Video:** [youtu.be/lHMS3b2uQ3c](https://youtu.be/lHMS3b2uQ3c)
 >
 > On the live site, the sample wedding (405 guests, 120 families, 42 tables) is fully seated in 12 to 18 s, or in
 > about 4 s when the same guest list and hall were solved before. When a family of 6 confirms late and no table
