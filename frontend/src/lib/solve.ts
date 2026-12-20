@@ -1,6 +1,6 @@
 // "Seat everyone": save the guests and floor, start a solve, then poll the run
 // every 1.5 s until the plan is ready. Solving is asynchronous because a solve
-// can outlast API Gateway's ~30 s limit (see AGENTS.md, Architecture).
+// can outlast API Gateway's ~30 s limit (see README.md, How it works on AWS).
 
 import type { Family, FloorPlan, Plan } from '../types'
 import { ApiError, createEvent, getRun, saveEvent, startSolve } from './api'

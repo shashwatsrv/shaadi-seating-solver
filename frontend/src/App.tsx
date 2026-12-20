@@ -65,7 +65,7 @@ export default function App() {
   }, [])
 
   // After a refresh, restore the saved event: the server keeps the families,
-  // floor plan, published baseline and every run's plan (see AGENTS.md).
+  // floor plan, published baseline and every run's plan (README, API and data contract).
   useEffect(() => {
     let active = true
     const restore = async () => {

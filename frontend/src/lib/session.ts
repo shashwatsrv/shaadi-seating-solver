@@ -1,6 +1,6 @@
 // Remembers which saved event this browser is working on, so a refresh can
 // restore the guest list, floor plan and latest plan from the API. Only IDs
-// are stored; the data itself lives in DynamoDB (see AGENTS.md). runId is
+// are stored; the data itself lives in DynamoDB (see README.md). runId is
 // absent until the first solve finishes (or if that run failed).
 
 const KEY = 'shaadi-seating-solver:event'

@@ -1,4 +1,4 @@
-// Data contract from AGENTS.md — keep in sync with backend/seating and the API.
+// Data contract from README.md — keep in sync with backend/seating and the API.
 // Table IDs are strings such as "T1", as the solver and API use them.
 
 export interface Family {

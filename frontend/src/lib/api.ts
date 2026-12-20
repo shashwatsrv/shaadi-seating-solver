@@ -1,4 +1,4 @@
-// Typed client for the API contract in AGENTS.md / docs/build-plan.md.
+// Typed client for the API contract in README.md / docs/build-plan.md.
 // Set VITE_API_URL to the ApiUrl output of `sam deploy` (no trailing slash).
 
 import type { Family, FloorPlan, Plan } from '../types'
