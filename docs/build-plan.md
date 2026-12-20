@@ -56,8 +56,8 @@ If 13 is not working by early evening, drop 14 and 15 and all help with 13.
 |---|---|---|---|---|
 | 17 | Bug fixes only | 13 | Full story run three times without a fault | Shashwat + Claude Code (8 live paths passed, no faults) |
 | 18 | README and writeup: problem, build, where AWS fits, AI tools used | 13 | Read once by someone who did not write it | Shashwat + Claude Code (README and writeup match the live build: hall editor, refresh restore, solve cache, live numbers from EXP-9; AI-tools list rebuilt from the log; read and rewritten by Shivang, AI tools reviewed by Dev) |
-| 19 | Final video, under 3 min, AWS on screen | 17 | On YouTube with time to spare before submitting | |
-| 20 | Submit | 18, 19, 22 | Submitted a few hours before the form closes | |
+| 19 | Final video, under 3 min, AWS on screen | 17 | On YouTube with time to spare before submitting | Shivang (done: [youtu.be/lHMS3b2uQ3c](https://youtu.be/lHMS3b2uQ3c)) |
+| 20 | Submit | 18, 19, 22 | Submitted a few hours before the form closes | Done: submitted |
 | 21 | `demo.py` end-to-end script against the live API: load sample → solve → add late family → solve → publish. Doubles as e2e test, backup demo, and throttle check | root/tools | 13 | One command reproduces the whole demo story | Shivang (done; move count fixed `fae5a30`) |
 | 22 | Remove the internal planning notes (status log, agent spec, agent index and role files) from the repo before submitting; first move the data contract and API calls into the README, then fix everything that pointed at them | 18 | The notes are gone and nothing points at them | Shashwat + Claude Code (done) |
 
