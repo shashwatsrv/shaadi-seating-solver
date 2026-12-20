@@ -82,6 +82,29 @@ Kapoor,5,0,0,,Sharma
 
 `sit_with` and `keep_apart` hold family names separated by `;`. All names in this repo are invented.
 
+## API and data contract
+The front end, the API and the solver share these shapes. Table IDs are strings such as `"T1"`.
+
+```
+floor:  { tables: [{id, row, col, seats, wheelchair_spots}], doors: [{row, col}], heaters: [{row, col}] }
+family: { name, size, elders, wheelchairs, sit_with: [name], keep_apart: [name], pinned_table? }
+plan:   { id, status: "optimal" | "best_found", published, seats: {name: table_id}, unseated: [name],
+          compromises: [{name, reason}], moved: [{name, from, to}] }
+```
+
+A family bigger than any table is split into parts named `Name (1/2)`, `Name (2/2)`, and the plan uses those names.
+
+| Call | Does |
+|---|---|
+| `POST /events` | Creates an event and returns `{event_id}`: 32 hex characters (128 random bits), the only access control |
+| `GET /events/{id}` | Returns the saved families, floor and published run, so a page refresh can restore the plan |
+| `PUT /events/{id}` | Saves the families and floor |
+| `POST /events/{id}/solve` | Starts a solve and returns `{run}`. Optional `move_weight` (0 to 10000, default 100) sets the cost of moving a guest; `use_cache: false` skips the cache |
+| `GET /events/{id}/runs/{run}` | Returns `{status, plan?, error?, cached?}`, where status is `running`, `done` or `failed` |
+| `POST /events/{id}/publish` | Request `{run}`: makes that plan the baseline that re-plans start from |
+
+Errors are `{error, details?}`; on a 400, `details` lists every bad row or table. A fourth solve while three are running gets a 429.
+
 ## Run the tests locally
 Needs Python 3.10 or later. The API tests use [moto](https://github.com/getmoto/moto) to fake DynamoDB and Step Functions, so no AWS account is needed.
 
@@ -118,7 +141,6 @@ python tools/demo.py <ApiUrl>
 | `test-data/` | Synthetic guest lists, including edge cases |
 | `tools/` | Demo script (`demo.py`), cache warm-up (`warm_cache.py`), live smoke test, test-data and sample-hall generators |
 | `docs/` | Build plan, design decisions, experiments, risks, submission notes, [writeup](docs/writeup.md), flowcharts |
-| `AGENTS.md` | Spec, data contract and design decisions for contributors and coding agents |
 
 ## Team
 Shivang Suman, Akshat Rai, Shashwat Saurav and Harsh Gautam, for AWS Winter Hacks 2026.
