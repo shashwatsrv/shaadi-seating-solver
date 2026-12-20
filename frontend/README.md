@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# Shaadi Seating Solver: web app
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The React front end: Vite, React and TypeScript, with plain CSS and no UI library. The project overview, AWS architecture and API contract are in the [main README](../README.md).
 
-Currently, two official plugins are available:
+## Run it locally
+Built and tested with Node 22.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+VITE_API_URL=<ApiUrl> npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`VITE_API_URL` is the `ApiUrl` output of `sam deploy`, without a trailing slash. Without it the screens load, but "Seat everyone" says there is no server to send the plan to.
+
+## Check and build
+```bash
+npm run lint      # oxlint
+npm run build     # type-check, then build into dist/
+```
+
+## Layout
+| Path | Contents |
+|---|---|
+| `src/App.tsx` | The three screens (Guests, Seating plan, Late change) and the saved-event restore after a refresh |
+| `src/components/` | Screens, the marigold hall map, the table details panel and the drag-and-drop hall editor |
+| `src/lib/api.ts`, `solve.ts` | API client; start a solve and poll the run until the plan is ready |
+| `src/lib/explain.ts` | "Why here?" and "Why not?", plain code that applies the solver's rules |
+| `src/lib/warmth.ts`, `parts.ts` | Warmth rating and family splitting, matching `backend/seating/` |
+| `public/` | The sample wedding (`sample-wedding.csv`, `sample-floor.json`) and the test datasets the app loads in one click |
+
+## Deploy
+The live site is on AWS Amplify Hosting, deployed by uploading a zip of the contents of `dist/`. Zip it with forward-slash paths: a zip with backslash paths (Windows PowerShell 5.1 `Compress-Archive`) can break the JS and CSS on Amplify.
