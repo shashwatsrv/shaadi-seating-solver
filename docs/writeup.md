@@ -1,7 +1,5 @@
 # Shaadi Seating Solver: writeup
 
-Draft for the AWS Winter Hacks submission form. Numbers come from the live build (docs/experiments.md EXP-6 to EXP-9).
-
 ## The problem
 At an Indian wedding, a single person in the family is given the task of seating everyone, mostly without their willingness: 400 guests in a chilly hall with draughty doors, elders who need to sit near the heaters, wheelchair users, a few uncles who must never be around each other, or risk a clash that tears the world apart. The seating chart takes days and immense human effort. And then six more guests confirm the night before, when no table has room, and fixing it by hand means moving half the hall and re-explaining every change.
 Would you want to get your hands dirty with this?
